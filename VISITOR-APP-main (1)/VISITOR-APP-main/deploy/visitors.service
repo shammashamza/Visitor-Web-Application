@@ -1,0 +1,14 @@
+[Unit]
+Description=Visitor registration
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/opt/visitors
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+User=visitors
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

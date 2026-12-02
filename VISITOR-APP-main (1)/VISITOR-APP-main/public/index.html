@@ -1,0 +1,4620 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Reception Visitor Registration</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #1c120c;
+        --card: #2a1c13;
+        --cell: #3a281b;
+        --line: #4a3322;
+        --text: #f7e9d7;
+        --mute: #b99b7c;
+        --amber: #f5a30f;
+        --brown: #7a3b14;
+        --green: #7ddc8a;
+        --red: #ff9a5a;
+        --on-amber: #2a1405;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not([data-theme="dark"]) {
+          --bg: #fbf1e3;
+          --card: #fffaf2;
+          --cell: #f4e4cc;
+          --line: #e2caa6;
+          --text: #3a2412;
+          --mute: #8a6a48;
+          --amber: #d98a00;
+          --brown: #7a3b14;
+          --green: #1f8a3a;
+          --red: #b4501a;
+          --on-amber: #fff;
+        }
+      }
+      :root[data-theme="light"] {
+        --bg: #fbf1e3;
+        --card: #fffaf2;
+        --cell: #f4e4cc;
+        --line: #e2caa6;
+        --text: #3a2412;
+        --mute: #8a6a48;
+        --amber: #d98a00;
+        --brown: #7a3b14;
+        --green: #1f8a3a;
+        --red: #b4501a;
+        --on-amber: #fff;
+      }
+      :root[data-theme="dark"] {
+        --bg: #1c120c;
+        --card: #2a1c13;
+        --cell: #3a281b;
+        --line: #4a3322;
+        --text: #f7e9d7;
+        --mute: #b99b7c;
+        --amber: #f5a30f;
+        --brown: #7a3b14;
+        --green: #7ddc8a;
+        --red: #ff9a5a;
+        --on-amber: #2a1405;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Outfit, system-ui, sans-serif;
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: clamp(22px, 4vw, 30px);
+      }
+      .sub {
+        color: var(--mute);
+        font-size: 13px;
+        max-width: 60ch;
+      }
+      .who {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+        text-align: right;
+        font-size: 11px;
+        color: var(--mute);
+        white-space: nowrap;
+        min-width: 0;
+        max-width: 100%;
+      }
+      .who-identity,
+      .who-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+      .who-actions {
+        flex-wrap: wrap;
+        max-width: 100%;
+      }
+      .who-actions .chip {
+        margin-top: 0;
+      }
+      .notification-count {
+        display: inline-block;
+        margin-left: 4px;
+        min-width: 18px;
+        padding: 1px 5px;
+        border-radius: 99px;
+        background: var(--red);
+        color: #fff;
+        font-size: 10px;
+        text-align: center;
+      }
+      .notification-panel {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        z-index: 55;
+        width: min(360px, calc(100vw - 24px));
+        max-height: min(60vh, calc(100dvh - 24px));
+        overflow: auto;
+        text-align: left;
+        white-space: normal;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        overscroll-behavior: contain;
+      }
+      .notification-panel-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .notification-item {
+        display: block;
+        width: 100%;
+        margin-top: 6px;
+        padding: 10px;
+        text-align: left;
+      }
+      .notification-item.read {
+        opacity: 0.65;
+      }
+      .notification-item strong,
+      .notification-item span,
+      .notification-item small {
+        display: block;
+      }
+      .notification-item span,
+      .notification-item small {
+        margin-top: 3px;
+        color: var(--mute);
+        overflow-wrap: anywhere;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .stat b {
+        font-size: 28px;
+        display: block;
+      }
+      .stat span {
+        font-size: 11px;
+        color: var(--mute);
+        display: block;
+        margin-top: 4px;
+      }
+      .stat small {
+        font-size: 11px;
+        display: block;
+        margin-top: 6px;
+      }
+      .ok {
+        color: var(--green);
+      }
+      .warn {
+        color: var(--red);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2.1fr) minmax(320px, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .col {
+        display: grid;
+        gap: 16px;
+        min-width: 0;
+      }
+      .presence-list {
+        display: grid;
+        gap: 8px;
+      }
+      .presence-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 4px 8px;
+        padding: 9px 10px;
+        background: var(--cell);
+        border-radius: 8px;
+      }
+      .presence-row strong {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+      }
+      .presence-row span {
+        grid-column: 1;
+        color: var(--mute);
+        font-size: 11px;
+        overflow-wrap: anywhere;
+      }
+      .presence-row time {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        color: var(--green);
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .register-only #calCard,
+      .register-only #selCard {
+        display: none !important;
+      }
+      .register-only .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .no-history .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .no-history .stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .register-only .grid > .col:nth-child(2),
+      .register-only .hbrand .sub {
+        display: none !important;
+      }
+      h2 {
+        margin: 0 0 12px;
+        font-size: 18px;
+      }
+      .form {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+      label {
+        font-size: 11px;
+        color: var(--mute);
+        display: block;
+        margin-bottom: 4px;
+      }
+      input,
+      select {
+        width: 100%;
+        background: var(--cell);
+        border: 1px solid var(--line);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 10px;
+        font: inherit;
+        font-size: 13px;
+        min-height: 40px;
+      }
+      input:focus,
+      select:focus,
+      button:focus-visible {
+        outline: 2px solid var(--amber);
+        outline-offset: 1px;
+      }
+      .invalid {
+        border-color: var(--red);
+      }
+      .btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .camera-panel {
+        margin-top: 12px;
+      }
+      .camera-panel video {
+        display: block;
+        width: min(100%, 720px);
+        max-height: 60vh;
+        background: #000;
+        border-radius: 8px;
+        object-fit: contain;
+      }
+      .camera-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      button {
+        font: inherit;
+        font-size: 13px;
+        border-radius: 8px;
+        padding: 9px 14px;
+        cursor: pointer;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--text);
+        min-height: 40px;
+      }
+      .b1 {
+        background: var(--brown);
+        color: #fff;
+        border-color: var(--amber);
+      }
+      .b2 {
+        background: var(--amber);
+        color: var(--on-amber);
+        border-color: var(--amber);
+        font-weight: 600;
+      }
+      .msg {
+        font-size: 12px;
+        margin-top: 10px;
+        min-height: 16px;
+        color: var(--mute);
+      }
+      .notifications {
+        position: fixed;
+        top: max(16px, env(safe-area-inset-top));
+        right: 16px;
+        z-index: 60;
+        display: grid;
+        gap: 8px;
+        width: min(360px, calc(100vw - 32px));
+      }
+      .notification {
+        background: var(--card);
+        border: 1px solid var(--amber);
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        padding: 12px 14px;
+        font-size: 13px;
+        text-align: left;
+        width: 100%;
+      }
+      .notification strong,
+      .notification span {
+        display: block;
+      }
+      .notification span {
+        color: var(--mute);
+        margin-top: 3px;
+      }
+      .popup-host {
+        position: fixed;
+        top: max(16px, env(safe-area-inset-top));
+        left: 50%;
+        z-index: 400;
+        display: grid;
+        gap: 8px;
+        width: min(440px, calc(100vw - 32px));
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+      .app-popup {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--green);
+        border-radius: 12px;
+        background: var(--card);
+        color: var(--text);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        font-size: 13px;
+        line-height: 1.45;
+        opacity: 0;
+        transform: translateY(-12px) scale(0.98);
+        transition:
+          opacity 220ms ease,
+          transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        pointer-events: auto;
+      }
+      .app-popup::before {
+        width: 9px;
+        height: 9px;
+        flex: 0 0 9px;
+        margin-top: 5px;
+        border-radius: 50%;
+        background: var(--green);
+        content: "";
+      }
+      .app-popup.error {
+        border-left-color: var(--red);
+      }
+      .app-popup.error::before {
+        background: var(--red);
+      }
+      .app-popup.visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      .app-popup.leaving {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+      }
+      .app-popup-message {
+        flex: 1;
+      }
+      .app-popup-close {
+        min-width: 24px;
+        min-height: 24px;
+        padding: 0;
+        border: 0;
+        color: var(--mute);
+        font-size: 20px;
+        line-height: 1;
+      }
+      .bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 8px 0 12px;
+      }
+      .bar input {
+        flex: 1;
+        min-width: 160px;
+      }
+      .bar select {
+        width: auto;
+        min-width: 140px;
+      }
+      .chip {
+        border-radius: 99px;
+        padding: 6px 12px;
+        min-height: 0;
+        font-size: 12px;
+      }
+      .chip.on {
+        background: var(--brown);
+        color: #fff;
+        border-color: var(--amber);
+      }
+      .tw {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 900px;
+      }
+      th {
+        font-size: 11px;
+        color: var(--mute);
+        text-align: left;
+        font-weight: 500;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      td {
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+      }
+      .empty {
+        color: var(--mute);
+        font-size: 13px;
+        padding: 14px 0;
+      }
+      .tag {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+      }
+      .tag.in {
+        color: var(--green);
+        border-color: var(--green);
+      }
+      .cal-h {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .cal-h button {
+        min-width: 40px;
+        padding: 6px;
+      }
+      .cal {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+      }
+      .dow {
+        text-align: center;
+        font-size: 10px;
+        color: var(--mute);
+        padding: 4px 0;
+      }
+      .day {
+        aspect-ratio: 1;
+        min-height: 40px;
+        background: var(--cell);
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 2px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .day i {
+        font-style: normal;
+        font-size: 10px;
+        color: var(--amber);
+        font-weight: 500;
+        min-height: 12px;
+      }
+      .day.sel {
+        background: var(--brown);
+        border-color: var(--amber);
+        color: #fff;
+      }
+      .day.sel i {
+        color: #ffd58a;
+      }
+      .day.blank {
+        visibility: hidden;
+      }
+      .note {
+        font-size: 11px;
+        color: var(--mute);
+        margin-top: 12px;
+      }
+      .det {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        font-size: 13px;
+      }
+      .det div {
+        background: var(--cell);
+        border-radius: 8px;
+        padding: 10px;
+      }
+      .det b {
+        display: block;
+        font-size: 20px;
+      }
+      .det span {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      @media (max-width: 1200px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 900px) {
+        .stats {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .no-history .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .form {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 480px) {
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .form {
+          grid-template-columns: 1fr;
+        }
+        .day {
+          min-height: 36px;
+          font-size: 12px;
+        }
+        .cal {
+          gap: 4px;
+        }
+      }
+      @media (max-width: 700px) {
+        header {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .who {
+          align-items: flex-end;
+          text-align: right;
+          white-space: normal;
+          width: 100%;
+        }
+        .notification-panel {
+          right: 0;
+          left: auto;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        button,
+        input,
+        select {
+          transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            box-shadow 0.15s ease,
+            filter 0.15s ease;
+        }
+      }
+      @media (hover: hover) {
+        button:not(:disabled):not(.b1):not(.b2):not([data-out]):hover {
+          background-color: var(--cell);
+          border-color: var(--amber);
+        }
+        button.b1:not(:disabled):hover,
+        button.b2:not(:disabled):hover {
+          filter: brightness(1.1);
+        }
+        input:not(:disabled):hover,
+        select:not(:disabled):hover {
+          border-color: var(--amber);
+        }
+      }
+      .login {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .login .card {
+        width: 100%;
+        max-width: 380px;
+        padding: 24px;
+      }
+      .login h1 {
+        font-size: 24px;
+        margin-bottom: 6px;
+      }
+      .login .f {
+        margin-top: 14px;
+      }
+      .theme-switch {
+        display: inline-grid;
+        place-items: center;
+        width: 34px;
+        min-width: 34px;
+        height: 34px;
+        min-height: 34px;
+        padding: 6px;
+        vertical-align: middle;
+      }
+      .theme-switch svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+      }
+      .login .theme-switch {
+        display: grid;
+        margin: 0 0 12px auto;
+      }
+      .login .b2 {
+        width: 100%;
+        margin-top: 18px;
+      }
+      .hint {
+        font-size: 11px;
+        color: var(--mute);
+        margin-top: 14px;
+      }
+      .role {
+        display: inline-block;
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: 99px;
+        border: 1px solid var(--amber);
+        color: var(--amber);
+        margin-left: 6px;
+      }
+      .danger {
+        color: var(--red);
+        border-color: var(--red);
+      }
+      .icon-action {
+        display: inline-grid;
+        place-items: center;
+        width: 40px;
+        min-width: 40px;
+        padding: 8px;
+      }
+      .icon-action svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      button[data-out] {
+        color: #fff;
+        background: #7f1d1d;
+        border-color: #7f1d1d;
+      }
+      button[data-out]:hover {
+        background: #991b1b;
+        border-color: #991b1b;
+      }
+      .act {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .dp {
+        display: flex;
+        gap: 6px;
+      }
+      .dp input,
+      .dp select {
+        flex: 1;
+        min-width: 0;
+      }
+      .plus {
+        min-width: 40px;
+        padding: 0;
+        font-size: 22px;
+        line-height: 1;
+        background: var(--amber);
+        color: var(--on-amber);
+        border-color: var(--amber);
+        font-weight: 700;
+      }
+      .tag {
+        white-space: nowrap;
+        display: inline-block;
+      }
+      .entry-time {
+        width: 130px;
+        min-width: 0;
+        padding: 6px;
+      }
+      .entry-time-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 3px;
+      }
+      .entry-time-note {
+        color: var(--mute);
+        font-size: 10px;
+      }
+      @media (max-width: 1400px) {
+        .tw {
+          overflow: visible;
+        }
+        table {
+          min-width: 0;
+        }
+        thead {
+          display: none;
+        }
+        table,
+        tr,
+        td {
+          display: block;
+          width: 100%;
+        }
+        tbody {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        tr {
+          background: var(--cell);
+          border: 1px solid var(--line);
+          border-radius: 10px;
+          padding: 8px 12px;
+        }
+        td {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 12px;
+          border: 0;
+          padding: 5px 0;
+          text-align: right;
+          overflow-wrap: anywhere;
+        }
+        td::before {
+          content: attr(data-l);
+          color: var(--mute);
+          font-size: 11px;
+          text-align: left;
+          flex: none;
+        }
+        td.nm {
+          font-weight: 600;
+          font-size: 15px;
+          border-bottom: 1px solid var(--line);
+          padding-bottom: 8px;
+          margin-bottom: 3px;
+        }
+        td.nm::before {
+          content: none;
+        }
+        td[data-l="Action"] {
+          padding-top: 8px;
+        }
+        td[data-l="Action"] .act {
+          justify-content: flex-end;
+        }
+      }
+      @media (max-width: 480px) {
+        .wrap {
+          padding: 14px 12px 32px;
+        }
+        .card {
+          padding: 14px;
+        }
+        tbody {
+          grid-template-columns: 1fr;
+        }
+        .btns button {
+          flex: 1 1 auto;
+        }
+      }
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: max(16px, env(safe-area-inset-top)) 12px 16px;
+        overflow: auto;
+        z-index: 50;
+      }
+      .mbox {
+        width: 100%;
+        max-width: 780px;
+      }
+      .entry-edit-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .entry-edit-fields > div {
+        min-width: 0;
+      }
+      .entry-edit-fields input,
+      .entry-edit-fields select {
+        width: 100%;
+        min-width: 0;
+      }
+      .entry-edit-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      @media (max-width: 480px) {
+        .entry-edit-fields {
+          grid-template-columns: 1fr;
+        }
+      }
+      .mh {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 6px;
+        flex-wrap: wrap;
+      }
+      .ur {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+      }
+      .ur.add {
+        border-top: 0;
+      }
+      .ur input,
+      .ur select {
+        flex: 1 1 140px;
+        width: auto;
+        min-width: 0;
+      }
+      .un {
+        flex: 1 1 180px;
+      }
+      .user-summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .user-avatar {
+        display: grid;
+        place-items: center;
+        flex: 0 0 40px;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--cell);
+        color: var(--text);
+        object-fit: cover;
+        font-size: 15px;
+      }
+      .user-summary-text {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .user-summary-text small {
+        display: block;
+        color: var(--mute);
+        font-size: 11px;
+      }
+      .ur button:disabled,
+      .ur select:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .user-security {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 8px;
+        align-items: end;
+        flex: 1 1 100%;
+      }
+      .user-security label {
+        display: grid;
+        gap: 4px;
+        color: var(--mute);
+        font-size: 11px;
+      }
+      .user-security .user-security-check {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--text);
+      }
+      .user-security input[type="checkbox"] {
+        width: auto;
+        min-height: 0;
+      }
+      .user-profile {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        align-items: end;
+        gap: 8px;
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+      .user-profile label,
+      .user-profile-field {
+        display: grid;
+        gap: 4px;
+        color: var(--mute);
+        font-size: 11px;
+        min-width: 0;
+      }
+      .user-profile-preview {
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 64px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--cell);
+      }
+      .user-profile-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .user-profile-preview span {
+        padding: 4px;
+        font-size: 9px;
+        text-align: center;
+      }
+      .user-profile-photo-control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .user-profile-photo-control input {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+      }
+      .user-profile-current {
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        color: var(--mute);
+        font-size: 10px;
+      }
+      .user-profile-hint {
+        grid-column: 1 / -1;
+        margin: 0;
+      }
+      .user-profile-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        grid-column: 1 / -1;
+      }
+      .totp-qr {
+        display: block;
+        width: 240px;
+        height: 240px;
+        max-width: 100%;
+        border: 8px solid #fff;
+        border-radius: 6px;
+      }
+      .chk {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text);
+        margin: 0;
+      }
+      .chk input {
+        width: auto;
+        min-height: 0;
+        flex: 0 0 16px;
+      }
+      .perm {
+        flex-basis: 100%;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 8px;
+        padding: 6px 0;
+      }
+      td select {
+        min-width: 90px;
+      }
+      .rv {
+        margin-top: 12px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: var(--cell);
+        border: 1px solid var(--amber);
+        font-size: 13px;
+      }
+      .tag.in {
+        background: var(--in-bg);
+        color: var(--in-fg);
+        border-color: transparent;
+      }
+      .tag.out {
+        background: var(--out-bg);
+        color: var(--out-fg);
+        border-color: transparent;
+      }
+      :root {
+        --in-bg: #d4f5dc;
+        --in-fg: #14532d;
+        --out-bg: #ffd9d9;
+        --out-fg: #7a1f1f;
+      }
+      .span2 {
+        grid-column: span 2;
+      }
+      @media (max-width: 480px) {
+        .span2 {
+          grid-column: auto;
+        }
+      }
+      .hbrand {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+      .logo-head {
+        height: 64px;
+        max-width: 220px;
+        object-fit: contain;
+        display: block;
+        flex: 0 0 auto;
+      }
+      .logo-login {
+        display: block;
+        margin: 0 auto 14px;
+        max-height: 80px;
+        max-width: 240px;
+        object-fit: contain;
+      }
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        transition: opacity 0.5s ease;
+        cursor: pointer;
+      }
+      #splash.out {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #splash:not(.ready) .sp-in {
+        visibility: hidden;
+      }
+      .sp-in {
+        text-align: center;
+        max-width: 440px;
+      }
+      .sp-logo {
+        max-height: 130px;
+        max-width: 300px;
+        object-fit: contain;
+        margin: 0 auto 18px;
+        display: block;
+        animation: spIn 0.8s ease both;
+      }
+      .sp-org {
+        font-size: clamp(20px, 4vw, 28px);
+        font-weight: 700;
+        margin-bottom: 6px;
+        animation: spIn 0.8s 0.15s ease both;
+      }
+      .sp-title {
+        color: var(--mute);
+        font-size: 14px;
+        animation: spIn 0.8s 0.3s ease both;
+      }
+      .sp-bar {
+        width: 160px;
+        height: 4px;
+        border-radius: 4px;
+        background: var(--cell);
+        margin: 26px auto 0;
+        overflow: hidden;
+      }
+      .sp-bar i {
+        display: block;
+        height: 100%;
+        width: 40%;
+        background: var(--amber);
+        border-radius: 4px;
+        animation: spBar 1.1s ease-in-out infinite;
+      }
+      .loading-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.42);
+        cursor: progress;
+      }
+      .loading-overlay[hidden] {
+        display: none;
+      }
+      .loading-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--text);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        font-size: 13px;
+      }
+      .loading-spinner {
+        width: 24px;
+        height: 24px;
+        flex: 0 0 24px;
+        border: 3px solid var(--line);
+        border-top-color: var(--amber);
+        border-radius: 50%;
+        animation: loadingSpin 0.8s linear infinite;
+      }
+      @keyframes loadingSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes spIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes spBar {
+        0% {
+          margin-left: -40%;
+        }
+        100% {
+          margin-left: 100%;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sp-logo,
+        .sp-org,
+        .sp-title,
+        .sp-bar i,
+        .loading-spinner {
+          animation: none;
+        }
+        #splash,
+        .app-popup {
+          transition: none;
+        }
+      }
+      .brand-prev {
+        max-height: 80px;
+        max-width: 240px;
+        object-fit: contain;
+        display: block;
+        margin-top: 6px;
+        background: var(--cell);
+        border-radius: 8px;
+        padding: 6px;
+      }
+    </style>
+    <script src="/vendor/exceljs.min.js"></script>
+    <script src="/vendor/jspdf.umd.min.js"></script>
+    <script src="/vendor/jspdf.plugin.autotable.min.js"></script>
+    <script src="/date-format.js"></script>
+    <script src="/floor-format.js"></script>
+    <script src="/vendor/tesseract/tesseract.min.js"></script>
+  </head>
+  <body>
+    <div id="splash" role="presentation">
+      <div class="sp-in">
+        <img class="brand-logo sp-logo" alt="" hidden />
+        <div class="sp-org" id="spOrg">Reception Visitor Registration</div>
+        <div class="sp-title" id="spTitle">Welcome</div>
+        <div class="sp-bar"><i></i></div>
+      </div>
+    </div>
+    <div
+      class="loading-overlay"
+      id="loadingOverlay"
+      role="status"
+      aria-live="polite"
+      hidden
+    >
+      <div class="loading-card">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <span id="loadingMessage">Loading…</span>
+      </div>
+    </div>
+    <div
+      class="popup-host"
+      id="popupHost"
+      aria-live="polite"
+      aria-relevant="additions"
+    ></div>
+    <div class="login" id="login">
+      <div class="card">
+        <button
+          class="theme-switch"
+          type="button"
+          data-theme-toggle
+          aria-label="Switch to dark mode"
+          title="Switch to dark mode"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"
+            />
+          </svg>
+        </button>
+        <img class="brand-logo logo-login" alt="Company logo" hidden />
+        <h1>Visitor Registration</h1>
+        <div class="sub">Sign in to continue.</div>
+        <div id="credentials">
+          <div class="f">
+            <label for="lu">Username</label
+            ><input id="lu" autocomplete="username" autocapitalize="none" />
+          </div>
+          <div class="f">
+            <label for="lp">Password</label
+            ><input id="lp" type="password" autocomplete="current-password" />
+          </div>
+          <button class="b2" id="lgo">Sign in</button>
+          <button type="button" id="forgotPassword" style="margin-top: 12px">
+            Forgot password?
+          </button>
+        </div>
+        <div id="passwordResetRequest" hidden>
+          <div class="sub">
+            Enter your username to request a reset code by email. If email
+            password recovery is not enabled for your account, contact an
+            administrator to reset your password.
+          </div>
+          <div class="f">
+            <label for="prUsername">Username</label>
+            <input
+              id="prUsername"
+              autocomplete="username"
+              autocapitalize="none"
+            />
+          </div>
+          <button class="b2" id="prSend">Send reset code</button>
+          <button type="button" id="prRequestBack">Back to sign in</button>
+        </div>
+        <div id="passwordResetComplete" hidden>
+          <div class="sub" id="prPrompt"></div>
+          <div class="f">
+            <label for="prCode">Six-digit email code</label>
+            <input
+              id="prCode"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+            />
+          </div>
+          <div class="f">
+            <label for="prNewPassword">New password</label>
+            <input
+              id="prNewPassword"
+              type="password"
+              autocomplete="new-password"
+            />
+          </div>
+          <div class="f">
+            <label for="prConfirmPassword">Confirm new password</label>
+            <input
+              id="prConfirmPassword"
+              type="password"
+              autocomplete="new-password"
+            />
+          </div>
+          <button class="b2" id="prReset">Reset password</button>
+          <button type="button" id="prCompleteBack">Back to sign in</button>
+        </div>
+        <div id="l2fa" hidden>
+          <div class="sub" id="l2faPrompt"></div>
+          <div id="l2faSetup" hidden>
+            <div class="note">
+              In your authenticator app, add an account using this key. It is
+              shown only during setup. Enter the app's current six-digit code
+              below to finish enrollment.
+            </div>
+            <p><b>Scan with your authenticator app</b></p>
+            <img class="totp-qr" id="l2faQr" alt="Authenticator setup QR code" />
+            <p><b>Setup key</b><br /><code id="l2faSecret"></code></p>
+            <details>
+              <summary>Manual setup URI</summary>
+              <code id="l2faUri" style="overflow-wrap: anywhere"></code>
+            </details>
+          </div>
+          <div class="f">
+            <label for="l2faCode">Six-digit verification code</label>
+            <input
+              id="l2faCode"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+            />
+          </div>
+          <button class="b2" id="l2faVerify">Verify and sign in</button>
+          <button id="l2faEmail" hidden>Send a code to my email instead</button>
+          <div class="note" id="l2faEmailNote" hidden></div>
+          <button id="l2faBack">Back</button>
+        </div>
+        <div class="msg" id="lmsg" role="alert" style="color: var(--red)"></div>
+      </div>
+    </div>
+    <div class="wrap" id="app" hidden>
+      <header>
+        <div class="hbrand">
+          <img class="brand-logo logo-head" alt="Company logo" hidden />
+          <div>
+            <h1>Visitor Registration Form</h1>
+            <div class="sub">Register walk-in visitors.</div>
+          </div>
+        </div>
+        <div class="who">
+          <div class="who-identity"><span id="whoName"></span></div>
+          <div class="who-actions">
+            <button class="chip" id="xbtn" hidden>Export</button>
+            <button class="chip" id="mgr" hidden>Admin panel</button>
+            <button
+              class="chip"
+              id="notificationToggle"
+              aria-controls="notificationPanel"
+              aria-expanded="false"
+              hidden
+            >
+              Notifications
+              <span class="notification-count" id="notificationCount" hidden
+                >0</span
+              >
+            </button>
+            <button class="chip" id="logout">Log out</button>
+            <button
+              class="theme-switch"
+              type="button"
+              data-theme-toggle
+              aria-label="Switch to dark mode"
+              title="Switch to dark mode"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"
+                />
+              </svg>
+            </button>
+          </div>
+          <div class="notification-panel card" id="notificationPanel" hidden>
+            <div class="notification-panel-head">
+              <strong>Notifications</strong>
+              <button class="chip" id="markAllRead">Mark all read</button>
+            </div>
+            <div id="notificationItems"></div>
+          </div>
+        </div>
+      </header>
+
+      <section class="stats" id="stats" aria-label="Statistics">
+        <div class="card stat">
+          <b id="sToday">0</b><span>VISITORS TODAY</span
+          ><small class="ok" id="sInside">0 currently inside</small>
+        </div>
+        <div class="card stat">
+          <b id="sMonth">0</b><span>SELECTED MONTH</span
+          ><small style="color: var(--mute)" id="sMonthCaption"
+            >session entries</small
+          >
+        </div>
+        <div class="card stat" id="weekStat">
+          <b id="sWeek">0</b><span>THIS WEEK</span
+          ><small style="color: var(--mute)">selected date's week</small>
+        </div>
+        <div class="card stat">
+          <b id="sOut">0</b><span>CHECKED OUT</span
+          ><small style="color: var(--mute)">selected date</small>
+        </div>
+        <div class="card stat">
+          <b id="sId">0</b><span>ID COLLECTED</span
+          ><small class="warn" id="sNoId">0 not collected</small>
+        </div>
+      </section>
+
+      <div class="grid">
+        <div class="col">
+          <section class="card" id="regCard">
+            <h2>Register a visitor</h2>
+            <div class="form">
+              <div>
+                <label for="qid">QID</label
+                ><input
+                  id="qid"
+                  placeholder="11-digit QID"
+                  inputmode="numeric"
+                  maxlength="11"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="span2">
+                <label for="name">Full name</label
+                ><input
+                  id="name"
+                  placeholder="Full Name"
+                  maxlength="80"
+                  autocomplete="off"
+                />
+              </div>
+              <div>
+                <label for="mob">Mobile number</label
+                ><input
+                  id="mob"
+                  placeholder="e.g. 12345678"
+                  inputmode="tel"
+                  maxlength="20"
+                  autocomplete="off"
+                />
+              </div>
+              <div>
+                <label for="host">Company</label
+                ><select id="host">
+                  <option value="">Select company…</option>
+                </select>
+              </div>
+              <div>
+                <label for="dept">Department / Person</label
+                ><select id="dept">
+                  <option value="">Select…</option>
+                </select>
+              </div>
+              <div>
+                <label for="floor">Floor</label
+                ><select id="floor">
+                  <option value="">Select floor…</option>
+                </select>
+              </div>
+              <div>
+                <label for="idc">ID submitted</label
+                ><select id="idc">
+                  <option value="">Yes / No…</option>
+                  <option>Yes</option>
+                  <option>No</option>
+                </select>
+              </div>
+            </div>
+            <div class="rv" id="rv" hidden></div>
+            <div class="btns">
+              <button class="b1" id="scan">Scan ID</button>
+              <button id="cameraStart">Use camera</button>
+              <button class="b2" id="reg">Register visitor</button>
+              <button id="clr">Clear form</button>
+              <input
+                type="file"
+                id="file"
+                accept="image/*"
+                capture="environment"
+                hidden
+              />
+            </div>
+            <div class="camera-panel" id="cameraPanel" hidden>
+              <video id="cameraPreview" autoplay muted playsinline></video>
+              <div class="camera-actions">
+                <button class="b1" id="cameraCapture" disabled>
+                  Capture and scan
+                </button>
+                <button id="cameraClose">Cancel camera</button>
+              </div>
+            </div>
+            <div class="note">
+              ID photos are processed locally in your browser and are not
+              uploaded or saved. Fill the frame with the card, use even lighting,
+              and avoid glare. Review the extracted details before registering.
+            </div>
+            <div class="msg" id="msg" role="status"></div>
+          </section>
+
+          <section class="card visitor-log" id="visitorLogCard">
+            <h2>Visitor log &amp; checkout</h2>
+            <div class="sub" style="margin: -6px 0 4px">
+              Showing <b id="showing" style="color: var(--text)"></b>
+            </div>
+            <div class="bar">
+              <input
+                id="q"
+                placeholder="Search name, QID, company or floor"
+                aria-label="Filter log"
+              />
+              <button class="chip on" id="fSel">Selected date</button>
+              <button class="chip" id="fAll">All dates</button>
+              <select id="statusFilter" aria-label="Filter by visit status">
+                <option value="all">All statuses</option>
+                <option value="inside">Currently inside</option>
+                <option value="checked-out">Checked out</option>
+              </select>
+              <select id="logSort" aria-label="Sort visitors by check-in">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+              <button class="chip danger" id="delDay" hidden>
+                Delete all on this date
+              </button>
+            </div>
+            <div class="tw">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>QID</th>
+                    <th>Mobile</th>
+                    <th>Company</th>
+                    <th>Floor</th>
+                    <th>Department / Person</th>
+                    <th>ID col.</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+            <nav
+              class="bar"
+              id="logPagination"
+              aria-label="Visitor log pages"
+              hidden
+            >
+              <button class="chip" id="logPrev">Previous</button>
+              <span id="logPageStatus" aria-live="polite"></span>
+              <button class="chip" id="logNext">Next</button>
+            </nav>
+            <div class="empty" id="empty">
+              No visitors registered for the selected date yet — entries appear
+              here the moment a registration is confirmed.
+            </div>
+          </section>
+
+        </div>
+
+        <div class="col">
+          <section class="card" id="calCard">
+            <h2>Monthly calendar</h2>
+            <div class="cal-h">
+              <button id="prev" aria-label="Previous month">‹</button
+              ><b id="mlabel"></b
+              ><button id="next" aria-label="Next month">›</button>
+            </div>
+            <div class="cal" id="cal"></div>
+            <div class="note">
+              Each date shows the number of visitors registered that day. Select
+              a date to filter the log and statistics.
+            </div>
+          </section>
+          <section class="card" id="selCard">
+            <h2>Selected date</h2>
+            <div class="sub" style="margin: -6px 0 10px" id="selLabel"></div>
+            <div class="det">
+              <div><b id="dReg">0</b><span>Registered</span></div>
+              <div><b id="dIn">0</b><span>Currently inside</span></div>
+              <div><b id="dOut">0</b><span>Checked out</span></div>
+              <div><b id="dNoId">0</b><span>ID not collected</span></div>
+            </div>
+          </section>
+          <section class="card" id="insideCard">
+            <h2>Currently inside</h2>
+            <div class="sub" id="insideCount" aria-live="polite">
+              0 visitors currently inside
+            </div>
+            <div class="presence-list" id="insideList"></div>
+            <div class="note" id="insideEmpty">Everyone is checked out.</div>
+            <div class="note" id="insideMore" hidden></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="notifications"
+      id="notifications"
+      aria-live="polite"
+      aria-relevant="additions"
+    ></div>
+    <div class="modal" id="modal" hidden>
+      <div class="card mbox">
+        <div class="mh">
+          <h2 style="margin: 0" id="mtitle">Administration</h2>
+          <button id="mclose">Close</button>
+        </div>
+        <div id="mbody"></div>
+      </div>
+    </div>
+    <div class="modal" id="entryModal" hidden>
+      <section
+        class="card mbox"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="entryEditTitle"
+      >
+        <div class="mh">
+          <h2 style="margin: 0" id="entryEditTitle">Edit visitor entry</h2>
+          <button id="entryEditClose">Close</button>
+        </div>
+        <div id="entryEditBody"></div>
+      </section>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const THEME_KEY = "visitor-registration-theme";
+      function showPopup(message, type = "success") {
+        const host = $("popupHost");
+        const popup = document.createElement("div");
+        popup.className = "app-popup" + (type === "error" ? " error" : "");
+        popup.setAttribute("role", type === "error" ? "alert" : "status");
+        popup.setAttribute(
+          "aria-live",
+          type === "error" ? "assertive" : "polite",
+        );
+        const text = document.createElement("span");
+        text.className = "app-popup-message";
+        text.textContent = String(message ?? "");
+        const close = document.createElement("button");
+        close.type = "button";
+        close.className = "app-popup-close";
+        close.setAttribute("aria-label", "Dismiss message");
+        close.textContent = "×";
+        popup.append(text, close);
+        host.append(popup);
+        while (host.children.length > 3) host.firstElementChild.remove();
+
+        let timer;
+        const dismiss = () => {
+          if (!popup.isConnected || popup.classList.contains("leaving")) return;
+          clearTimeout(timer);
+          popup.classList.remove("visible");
+          popup.classList.add("leaving");
+          setTimeout(() => popup.remove(), 260);
+        };
+        close.addEventListener("click", dismiss);
+        requestAnimationFrame(() => popup.classList.add("visible"));
+        timer = setTimeout(dismiss, type === "error" ? 7000 : 5000);
+      }
+      const THEMES = new Set([
+        "light",
+        "dark",
+      ]);
+      let themeOverride = null;
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (THEMES.has(savedTheme) && savedTheme !== "system")
+          themeOverride = savedTheme;
+      } catch (e) {
+        console.warn("Could not load the saved theme preference.", e);
+      }
+      if (themeOverride)
+        document.documentElement.dataset.theme = themeOverride;
+      const currentTheme = () =>
+        themeOverride ||
+        (window.matchMedia("(prefers-color-scheme: light)").matches
+          ? "light"
+          : "dark");
+      function syncThemeButtons() {
+        const nextTheme = currentTheme() === "dark" ? "light" : "dark";
+        document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+          button.setAttribute("aria-label", `Switch to ${nextTheme} mode`);
+          button.title = `Switch to ${nextTheme} mode`;
+          button.setAttribute("aria-pressed", String(currentTheme() === "dark"));
+        });
+      }
+      function setTheme(theme) {
+        themeOverride = theme;
+        document.documentElement.dataset.theme = theme;
+        try {
+          localStorage.setItem(THEME_KEY, theme);
+        } catch (e) {
+          console.warn("Could not save the theme preference.", e);
+        }
+        syncThemeButtons();
+      }
+      document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+        button.addEventListener("click", () => {
+          setTheme(currentTheme() === "dark" ? "light" : "dark");
+        });
+      });
+      syncThemeButtons();
+      const key = (d) =>
+        d.getFullYear() +
+        "-" +
+        String(d.getMonth() + 1).padStart(2, "0") +
+        "-" +
+        String(d.getDate()).padStart(2, "0");
+      const fmt = (d) => VisitorDateFormat.format(key(d));
+      const fmtT = (t) =>
+        t
+          ? new Date(t).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          : "";
+      const timeInputValue = (t) => {
+        const d = new Date(t);
+        return (
+          String(d.getHours()).padStart(2, "0") +
+          ":" +
+          String(d.getMinutes()).padStart(2, "0")
+        );
+      };
+      const timestampAtTime = (t, value) => {
+        const [hours, minutes] = value.split(":").map(Number);
+        const d = new Date(t);
+        d.setHours(hours, minutes, 0, 0);
+        return d.getTime();
+      };
+      let visitors = [],
+        insideVisitors = [],
+        uid = 1;
+      const LOG_PAGE_SIZE = 5;
+      let logPage = 0;
+      const today = new Date();
+      let sel = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate(),
+      );
+      let view = new Date(sel.getFullYear(), sel.getMonth(), 1);
+      let allDates = false;
+      let token = null;
+      try {
+        token = sessionStorage.getItem("tk");
+      } catch (e) {}
+      let loadingCount = 0,
+        loadingShowTimer = null,
+        loadingHideTimer = null;
+      function beginLoading(message = "Loading…") {
+        const overlay = $("loadingOverlay");
+        loadingCount++;
+        $("loadingMessage").textContent = message;
+        document.body.setAttribute("aria-busy", "true");
+        clearTimeout(loadingHideTimer);
+        if (loadingCount === 1) {
+          loadingShowTimer = setTimeout(() => {
+            if (loadingCount) overlay.hidden = false;
+          }, 120);
+        }
+        let released = false;
+        return () => {
+          if (released) return;
+          released = true;
+          loadingCount = Math.max(0, loadingCount - 1);
+          if (loadingCount) return;
+          clearTimeout(loadingShowTimer);
+          loadingHideTimer = setTimeout(() => {
+            if (!loadingCount) {
+              overlay.hidden = true;
+              document.body.removeAttribute("aria-busy");
+            }
+          }, 120);
+        };
+      }
+      function hideLoadingIfIdle() {
+        if (loadingCount) return;
+        clearTimeout(loadingShowTimer);
+        clearTimeout(loadingHideTimer);
+        $("loadingOverlay").hidden = true;
+        document.body.removeAttribute("aria-busy");
+      }
+      async function api(method, url, body) {
+        const isBackgroundRequest =
+          method === "GET" &&
+          (url === "/api/branding" ||
+            url === "/api/me" ||
+            url.startsWith("/api/visitors/updates") ||
+            url.startsWith("/api/visitors/lookup"));
+        const message =
+          url === "/api/login"
+            ? "Signing in…"
+            : url === "/api/password-reset/request"
+              ? "Requesting reset code…"
+              : url === "/api/password-reset/confirm"
+                ? "Resetting password…"
+                : url === "/api/login/2fa/verify"
+                  ? "Verifying code…"
+                  : url === "/api/login/2fa/email"
+                    ? "Sending email code…"
+                    : method === "GET"
+                      ? "Loading…"
+                      : "Saving…";
+        const stopLoading = isBackgroundRequest
+          ? () => {}
+          : beginLoading(message);
+        try {
+          let r;
+          try {
+            r = await fetch(url, {
+              method,
+              headers: {
+                "Content-Type": "application/json",
+                ...(token ? { Authorization: "Bearer " + token } : {}),
+              },
+              body: body ? JSON.stringify(body) : undefined,
+            });
+          } catch (e) {
+            throw new Error(
+              location.protocol === "file:"
+                ? "This page was opened as a file. Start the server with npm start, then open http://localhost:3000 in the browser."
+                : "Cannot reach the server. Check that it is running (npm start) and that you opened its own address, for example http://localhost:3000.",
+            );
+          }
+          const d = await r.json().catch(() => ({}));
+          if (r.status === 401 && token) logout();
+          if (!r.ok) throw new Error(d.error || "Request failed");
+          return d;
+        } finally {
+          stopLoading();
+        }
+      }
+      let role = null,
+        pend = null,
+        pendDay = false,
+        depts = [],
+        perms = [],
+        editId = null;
+      let registrationCursor = "0",
+        registrationPoll = null;
+      let editTrigger = null;
+      let registrationNotifications = [],
+        notificationUser = "";
+      let companyFloors = {},
+        companyDepts = {},
+        companyDeptFloors = {},
+        brand = { logo: null, org: "" };
+      let companies = ["HH", "MGC", "SHH", "AHT", "AHIT", "Other"],
+        floors = [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+        ];
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+
+      function say(t, bad) {
+        const m = $("msg");
+        m.textContent = t;
+        m.style.color = bad ? "var(--red)" : "var(--green)";
+      }
+
+      const receivesRegistrationNotifications = () => can("notifications");
+      function saveRegistrationNotifications() {
+        if (!notificationUser) return;
+        try {
+          sessionStorage.setItem(
+            "visitorNotifications:" + notificationUser,
+            JSON.stringify(registrationNotifications),
+          );
+        } catch (e) {}
+      }
+      function loadRegistrationNotifications() {
+        notificationUser = $("whoName").textContent;
+        registrationNotifications = [];
+        visitors = [];
+        insideVisitors = [];
+        if (receivesRegistrationNotifications()) {
+          try {
+            const saved = JSON.parse(
+              sessionStorage.getItem("visitorNotifications:" + notificationUser) ||
+                "[]",
+            );
+            if (Array.isArray(saved))
+              registrationNotifications = saved.filter(
+                (n) =>
+                  n &&
+                  /^\d+$/.test(String(n.id)) &&
+                  typeof n.name === "string" &&
+                  typeof n.host === "string" &&
+                  typeof n.floor === "string" &&
+                  typeof n.read === "boolean",
+              );
+          } catch (e) {}
+        }
+        renderRegistrationNotifications();
+      }
+      function renderRegistrationNotifications() {
+        const unread = registrationNotifications.filter((n) => !n.read).length;
+        $("notificationCount").textContent = String(unread);
+        $("notificationCount").hidden = !unread;
+        $("markAllRead").disabled = !unread;
+        const items = $("notificationItems");
+        items.replaceChildren();
+        if (!registrationNotifications.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "No notifications yet.";
+          items.append(empty);
+          return;
+        }
+        registrationNotifications
+          .slice()
+          .reverse()
+          .forEach((n) => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className =
+              "notification-item" + (n.read ? " read" : "");
+            item.dataset.notificationId = n.id;
+            const title = document.createElement("strong");
+            title.textContent = "Visitor registered";
+            const detail = document.createElement("span");
+            detail.textContent = `${n.name} — ${n.host}, ${displayFloor(n.floor)}`;
+            const status = document.createElement("small");
+            status.textContent = n.read ? "Read" : "Unread — click to mark read";
+            item.append(title, detail, status);
+            items.append(item);
+          });
+      }
+      function showRegistrationNotification(v) {
+        if (registrationNotifications.some((n) => n.id === v.id)) return;
+        registrationNotifications.push({
+          id: v.id,
+          name: v.name,
+          host: v.host,
+          floor: v.floor,
+          read: false,
+        });
+        saveRegistrationNotifications();
+        renderRegistrationNotifications();
+        const n = document.createElement("button");
+        n.type = "button";
+        n.className = "notification";
+        n.setAttribute("aria-label", `Read notification: ${v.name} registered`);
+        n.dataset.notificationId = v.id;
+        const title = document.createElement("strong");
+        title.textContent = "Visitor registered";
+        const detail = document.createElement("span");
+        detail.textContent = `${v.name} — ${v.host}, ${displayFloor(v.floor)}`;
+        n.append(title, detail);
+        n.addEventListener("click", () => markRegistrationRead(v.id));
+        $("notifications").append(n);
+        setTimeout(() => {
+          n.remove();
+        }, 6000);
+      }
+      function markRegistrationRead(id) {
+        const notification = registrationNotifications.find((n) => n.id === id);
+        if (!notification || notification.read) return;
+        notification.read = true;
+        saveRegistrationNotifications();
+        renderRegistrationNotifications();
+        [...$("notifications").children]
+          .filter((n) => n.dataset.notificationId === id)
+          .forEach((n) => n.remove());
+      }
+      function markAllRegistrationsRead() {
+        registrationNotifications.forEach((n) => {
+          n.read = true;
+        });
+        saveRegistrationNotifications();
+        renderRegistrationNotifications();
+        $("notifications").replaceChildren();
+      }
+      function setRegistrationCursor(id) {
+        if (BigInt(id) > BigInt(registrationCursor))
+          registrationCursor = String(id);
+      }
+      function stopRegistrationNotifications() {
+        clearTimeout(registrationPoll);
+        registrationPoll = null;
+      }
+      function startRegistrationNotifications() {
+        stopRegistrationNotifications();
+        if (!receivesRegistrationNotifications()) return;
+        registrationCursor = [...visitors, ...insideVisitors].reduce(
+          (latest, v) =>
+            BigInt(v.id) > BigInt(latest) ? String(v.id) : latest,
+          "0",
+        );
+        pollRegistrationUpdates();
+      }
+      async function pollRegistrationUpdates() {
+        try {
+          const updates = await api(
+            "GET",
+            "/api/visitors/updates?after=" +
+              encodeURIComponent(registrationCursor),
+          );
+          if (!receivesRegistrationNotifications()) return;
+          updates.forEach((v) => {
+            setRegistrationCursor(v.id);
+            let changed = false;
+            if (
+              can("inside") &&
+              !v.outAt &&
+              !insideVisitors.some((x) => x.id === v.id)
+            ) {
+              insideVisitors.unshift(v);
+              changed = true;
+            }
+            if (!visitors.some((x) => x.id === v.id)) {
+              visitors.unshift(v);
+              changed = true;
+            }
+            if (changed) render();
+            showRegistrationNotification(v);
+          });
+        } catch (e) {
+          if (receivesRegistrationNotifications()) say(e.message, true);
+        } finally {
+          if (receivesRegistrationNotifications())
+            registrationPoll = setTimeout(pollRegistrationUpdates, 3000);
+        }
+      }
+
+      async function register() {
+        if (!can("register")) return;
+        const v = {
+          name: $("name").value.trim(),
+          qid: $("qid").value.trim(),
+          mob: $("mob").value.trim(),
+          host: $("host").value.trim(),
+          floor: $("floor").value,
+          dept: $("dept").value.trim(),
+          idc: $("idc").value,
+        };
+        ["name", "qid", "mob", "host", "floor", "dept", "idc"].forEach((k) =>
+          $(k).classList.remove("invalid"),
+        );
+        const bad = checkVisitor(v);
+        if (bad) {
+          $(bad[0]).classList.add("invalid");
+          $(bad[0]).focus();
+          say(bad[1], true);
+          return;
+        }
+        const open = visitors.find((x) => x.qid === v.qid && !x.outAt);
+        if (open) {
+          $("qid").classList.add("invalid");
+          $("qid").focus();
+          say(
+            "This visitor is already checked in (since " +
+              fmtT(open.inAt) +
+              ", " +
+              open.host +
+              ", " +
+              displayFloor(open.floor) +
+              "). Check them out first.",
+            true,
+          );
+          return;
+        }
+        let saved;
+        try {
+          saved = await api("POST", "/api/visitors", v);
+        } catch (e) {
+          if (/already checked in/.test(e.message))
+            $("qid").classList.add("invalid");
+          say(e.message, true);
+          return;
+        }
+        hideLoadingIfIdle();
+        if (!hideVisitorLog()) visitors.unshift(saved);
+        if (can("inside") && !saved.outAt) insideVisitors.unshift(saved);
+        showPopup("Registration has been submitted successfully");
+        const d = new Date(saved.inAt);
+        clearForm();
+        say(v.name + " registered at " + fmtT(d.getTime()) + ".");
+        sel = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        view = new Date(sel.getFullYear(), sel.getMonth(), 1);
+        render();
+        if (receivesRegistrationNotifications()) {
+          setRegistrationCursor(saved.id);
+          showRegistrationNotification(saved);
+        }
+        setTimeout(() => window.location.reload(), 5500);
+      }
+      function clearForm() {
+        hideRv();
+        lkQ = "";
+        ocrAutoName = "";
+        ["name", "qid", "mob", "host", "dept"].forEach((k) => {
+          $(k).value = "";
+          $(k).classList.remove("invalid");
+        });
+        $("floor").value = "";
+        $("idc").value = "";
+        $("floor").classList.remove("invalid");
+        $("idc").classList.remove("invalid");
+        fillCascade();
+      }
+      async function checkout(id) {
+        try {
+          const u = await api("PATCH", "/api/visitors/" + id + "/checkout");
+          const i = visitors.findIndex((x) => x.id === id);
+          if (i >= 0) visitors[i] = u;
+          insideVisitors = insideVisitors.filter((x) => x.id !== u.id);
+          say(u.name + " checked out.");
+          render();
+        } catch (e) {
+          say(e.message, true);
+        }
+      }
+
+      let ocrWorkerPromise = null,
+        scanningId = false,
+        ocrAutoName = "",
+        cameraStream = null,
+        cameraRequest = 0;
+      function stopCamera() {
+        cameraRequest++;
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((track) => track.stop());
+          cameraStream = null;
+        }
+        $("cameraPreview").srcObject = null;
+        $("cameraPanel").hidden = true;
+        $("cameraCapture").disabled = true;
+      }
+      async function startCamera() {
+        if (!can("scan")) return;
+        if (!window.isSecureContext) {
+          say(
+            "Camera access requires HTTPS. Open this site using a secure HTTPS address.",
+            true,
+          );
+          return;
+        }
+        if (!navigator.mediaDevices?.getUserMedia) {
+          say("Camera access is not available in this browser.", true);
+          return;
+        }
+        stopCamera();
+        const request = ++cameraRequest;
+        $("cameraPanel").hidden = false;
+        say("Connecting to the camera…");
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+            },
+            audio: false,
+          });
+          if (request !== cameraRequest) {
+            stream.getTracks().forEach((track) => track.stop());
+            return;
+          }
+          cameraStream = stream;
+          const preview = $("cameraPreview");
+          preview.srcObject = cameraStream;
+          await preview.play();
+          if (request !== cameraRequest) return;
+          $("cameraCapture").disabled = false;
+          say("Position the ID card in the frame, then capture it.");
+        } catch (e) {
+          if (request !== cameraRequest) return;
+          stopCamera();
+          if (
+            e.name === "NotAllowedError" ||
+            e.name === "PermissionDeniedError"
+          )
+            say(
+              "Camera permission was denied. Allow camera access in your browser.",
+              true,
+            );
+          else if (
+            e.name === "NotFoundError" ||
+            e.name === "DevicesNotFoundError"
+          )
+            say("No camera was found. Connect a camera.", true);
+          else
+            say("Could not start the camera: " + e.message, true);
+        }
+      }
+      async function captureCamera() {
+        const preview = $("cameraPreview");
+        if (!cameraStream || !preview.videoWidth || !preview.videoHeight) {
+          say("The camera is not ready yet. Try again in a moment.", true);
+          return;
+        }
+        $("cameraCapture").disabled = true;
+        try {
+          const scale = Math.min(
+            1,
+            1800 / Math.max(preview.videoWidth, preview.videoHeight),
+          );
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(preview.videoWidth * scale);
+          canvas.height = Math.round(preview.videoHeight * scale);
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("Could not process the camera image.");
+          context.drawImage(preview, 0, 0, canvas.width, canvas.height);
+          const image = await new Promise((resolve, reject) =>
+            canvas.toBlob(
+              (blob) =>
+                blob
+                  ? resolve(blob)
+                  : reject(new Error("Could not capture the camera image.")),
+              "image/jpeg",
+              0.92,
+            ),
+          );
+          stopCamera();
+          await scanFile(image, "scan");
+        } catch (e) {
+          say(e.message, true);
+          $("cameraCapture").disabled = false;
+        }
+      }
+      function getOcrWorker() {
+        if (!ocrWorkerPromise) {
+          ocrWorkerPromise = Tesseract.createWorker("eng", 1, {
+            workerPath: "/vendor/tesseract/worker.min.js",
+            corePath: "/vendor/tesseract-core",
+            langPath: "/vendor/tessdata/4.0.0",
+            logger: ({ status, progress }) => {
+              if (status === "recognizing text")
+                say("Reading the ID card… " + Math.round(progress * 100) + "%");
+            },
+          })
+            .then(async (worker) => {
+              await worker.setParameters({
+                tessedit_pageseg_mode: Tesseract.PSM.SPARSE_TEXT,
+                preserve_interword_spaces: "1",
+              });
+              return worker;
+            })
+            .catch((e) => {
+              ocrWorkerPromise = null;
+              throw e;
+            });
+        }
+        return ocrWorkerPromise;
+      }
+      async function recognizeWithLayout(canvas, pageSegmentationMode) {
+        const worker = await getOcrWorker();
+        await worker.setParameters({
+          tessedit_pageseg_mode: pageSegmentationMode,
+          preserve_interword_spaces: "1",
+        });
+        return worker.recognize(canvas);
+      }
+      function imageCanvas(file) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            try {
+              const scale = Math.min(
+                1,
+                1800 / Math.max(img.width, img.height),
+              );
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const context = canvas.getContext("2d");
+              if (!context) throw new Error("Could not process that image.");
+              if ("filter" in context)
+                context.filter = "grayscale(1) contrast(1.25)";
+              context.drawImage(img, 0, 0, canvas.width, canvas.height);
+              if ("filter" in context) context.filter = "none";
+              resolve(canvas);
+            } catch (e) {
+              reject(e);
+            } finally {
+              URL.revokeObjectURL(url);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error("Could not open that image."));
+          };
+          img.src = url;
+        });
+      }
+      function normalizeOcrDigits(text) {
+        return text
+          .replace(/[٠-٩]/g, (digit) =>
+            String(digit.charCodeAt(0) - 0x0660),
+          )
+          .replace(/[۰-۹]/g, (digit) =>
+            String(digit.charCodeAt(0) - 0x06f0),
+          );
+      }
+      function extractOcrQid(text) {
+        const lines = normalizeOcrDigits(text).toUpperCase().split(/\r?\n/);
+        const getCandidates = (line) =>
+          [
+            ...line.matchAll(
+              /(?:^|[^A-Z0-9])([0-9OQILSBZG](?:[\s-]*[0-9OQILSBZG]){10})(?![A-Z0-9])/g,
+            ),
+          ]
+            .map((match) => match[1].replace(/[\s-]/g, ""))
+            .filter((value) => (value.match(/\d/g) || []).length >= 8)
+            .map((value) =>
+              value
+                .replace(/[OQ]/g, "0")
+                .replace(/[IL]/g, "1")
+                .replace(/S/g, "5")
+                .replace(/B/g, "8")
+                .replace(/Z/g, "2")
+                .replace(/G/g, "6"),
+            )
+            .filter((qid) => /^\d{11}$/.test(qid));
+        const labeled = new Set();
+        lines.forEach((line, i) => {
+          if (
+            /\b(?:QID|PERSONAL\s*(?:NO|NUMBER)|ID\s*(?:NO|NUMBER))\b/i.test(
+              line,
+            )
+          )
+            [line, lines[i + 1] || ""].forEach((candidate) =>
+              getCandidates(candidate).forEach((qid) => labeled.add(qid)),
+            );
+        });
+        if (labeled.size === 1) return [...labeled][0];
+        const candidates = new Set(lines.flatMap(getCandidates));
+        return candidates.size === 1 ? [...candidates][0] : "";
+      }
+      function extractOcrName(text) {
+        const trimOcrNoise = (candidate) =>
+          candidate.replace(/\s+ee[.,:;]*$/i, "").trim();
+        const labelOnly = /^(?:full\s+)?name\s*[:|.-]?$/i;
+        const validName = (candidate) =>
+          NAME_RE.test(candidate) &&
+          !labelOnly.test(candidate) &&
+          !/^(?:of\s+(?:the\s+)?holder|state of qatar|qatar|id card)$/i.test(
+            candidate,
+          );
+        const validFullName = (candidate) => {
+          if (!validName(candidate)) return false;
+          const words =
+            candidate.match(/[\p{L}\p{M}]+(?:['’.-][\p{L}\p{M}]+)*/gu) || [];
+          const validWord = (word) =>
+            word.length >= 3 || /^(?:al|el)$/i.test(word);
+          return (
+            words.length >= 2 &&
+            words.every(validWord) &&
+            words[words.length - 1].length >= 3
+          );
+        };
+        const nameFragment = (candidate) =>
+          !labelOnly.test(candidate) &&
+          /^[\p{L}\p{M}'’.-]+$/u.test(candidate) &&
+          (candidate.match(/[\p{L}\p{M}]/gu) || []).length >= 3;
+        const lines = text
+          .split(/\r?\n/)
+          .map((line) => line.replace(/\s+/g, " ").trim())
+          .map((line) => line.replace(/\bNARNE\b|\bNANE\b/gi, "NAME"))
+          .filter(Boolean);
+        for (let i = 0; i < lines.length; i++) {
+          const match = lines[i].match(
+            /\b(?:full\s+)?name\b\s*(?::|[|.-])?\s*(.*)$/i,
+          );
+          if (!match) continue;
+          const sameLine = trimOcrNoise(
+            match[1]
+              .trim()
+              .replace(/^of\s+(?:the\s+)?(?:card\s*)?holder\s*[:|.-]?\s*/i, ""),
+          );
+          if (validFullName(sameLine)) return sameLine;
+          const parts = nameFragment(sameLine) ? [sameLine] : [];
+          for (let j = i + 1; j < Math.min(lines.length, i + 4); j++) {
+            const candidate = lines[j];
+            if (
+              /^(?:q?i?d|id(?:\s*(?:no|number))?|personal(?:\s*(?:no|number))?|nationality|expiry|date of birth|gender|signature)\b/i.test(
+                candidate,
+              )
+            ) {
+              break;
+            }
+            const cleanedCandidate = trimOcrNoise(candidate);
+            if (validFullName(cleanedCandidate)) return cleanedCandidate;
+            if (nameFragment(cleanedCandidate)) parts.push(cleanedCandidate);
+          }
+          const fullName = parts.join(" ");
+          const cleanedName = trimOcrNoise(fullName);
+          if (validFullName(cleanedName)) return cleanedName;
+        }
+        return "";
+      }
+      async function scanFile(f, permission = "upload") {
+        if (!f || !can(permission) || scanningId) return;
+        scanningId = true;
+        const stopLoading = beginLoading("Scanning ID card…");
+        if (ocrAutoName && $("name").value === ocrAutoName)
+          $("name").value = "";
+        ocrAutoName = "";
+        const btn = permission === "scan" ? $("cameraCapture") : $("scan");
+        const idleText =
+          permission === "scan" ? "Capture and scan" : "Scan ID";
+        btn.disabled = true;
+        btn.textContent = "Reading card…";
+        say("Reading the ID card…");
+        try {
+          if (!f.type.startsWith("image/"))
+            throw new Error("Choose an image of the QID card.");
+          if (f.size > 20 * 1024 * 1024)
+            throw new Error("Image is too large. Choose a photo under 20 MB.");
+          const canvas = await imageCanvas(f);
+          const { data } = await recognizeWithLayout(
+            canvas,
+            Tesseract.PSM.SPARSE_TEXT,
+          );
+          let qid = extractOcrQid(data.text || "");
+          let name = extractOcrName(data.text || "");
+          if (!name || !qid) {
+            say("Checking another text layout…");
+            const { data: alternateData } = await recognizeWithLayout(
+              canvas,
+              Tesseract.PSM.AUTO,
+            );
+            if (!name) name = extractOcrName(alternateData.text || "");
+            if (!qid) qid = extractOcrQid(alternateData.text || "");
+          }
+          if (name) {
+            $("name").value = uppercaseFullName(name);
+            ocrAutoName = $("name").value;
+            $("name").classList.remove("invalid");
+          }
+          if (qid) {
+            $("qid").value = qid;
+            $("qid").classList.remove("invalid");
+            const nameBeforeLookup = $("name").value;
+            await lookupQid();
+            if ($("name").value !== nameBeforeLookup)
+              ocrAutoName = $("name").value;
+          }
+          if (name || qid) $("idc").value = "Yes";
+          if (name && qid) {
+            say("Name and QID are filled. Verify both before registering.");
+            $("host").focus();
+          } else if (name || qid) {
+            say(
+              "The " +
+                (name ? "QID" : "full name") +
+                " was not confidently read. Enter it manually and review both fields.",
+              true,
+            );
+            (name ? $("qid") : $("name")).focus();
+          } else
+            say(
+              "Could not confidently read a valid name and 11-digit QID. Retake the photo or type the details.",
+              true,
+            );
+        } catch (e) {
+          say(e.message, true);
+        } finally {
+          stopLoading();
+          scanningId = false;
+          btn.disabled = false;
+          btn.textContent = idleText;
+        }
+      }
+
+      function render() {
+        if (!can("delete")) {
+          pend = null;
+          pendDay = false;
+        }
+        const k = key(sel),
+          q = $("q").value.trim().toLowerCase(),
+          statusFilter = $("statusFilter").value,
+          sortOrder = $("logSort").value;
+        const day = visitors.filter((v) => v.day === k);
+        const monthKey = key(view).slice(0, 7);
+        const month = visitors.filter(
+          (v) => v.day.slice(0, 7) === monthKey,
+        );
+        const weekStart = new Date(
+          sel.getFullYear(),
+          sel.getMonth(),
+          sel.getDate() - sel.getDay(),
+        );
+        const weekEnd = new Date(
+          weekStart.getFullYear(),
+          weekStart.getMonth(),
+          weekStart.getDate() + 6,
+        );
+        const week = visitors.filter(
+          (v) => v.day >= key(weekStart) && v.day <= key(weekEnd),
+        );
+        const inside = insideVisitors
+          .filter((v) => !v.outAt)
+          .sort((a, b) => b.inAt - a.inAt);
+        $("sToday").textContent = day.length;
+        $("sInside").textContent =
+          day.filter((v) => !v.outAt).length + " currently inside";
+        $("sMonth").textContent = month.length;
+        $("sMonthCaption").textContent =
+          view.toLocaleDateString("en-US", {
+            month: "long",
+            year: "numeric",
+          }) + " session entries";
+        $("sWeek").textContent = week.length;
+        $("sOut").textContent = day.filter((v) => v.outAt).length;
+        const idy = day.filter((v) => v.idc === "Yes").length;
+        $("sId").textContent = idy;
+        $("sNoId").textContent = day.length - idy + " not collected";
+        $("dReg").textContent = day.length;
+        $("dIn").textContent = day.filter((v) => !v.outAt).length;
+        $("dOut").textContent = day.filter((v) => v.outAt).length;
+        $("dNoId").textContent = day.length - idy;
+        $("insideCount").textContent =
+          inside.length +
+          " visitor" +
+          (inside.length === 1 ? "" : "s") +
+          " currently inside";
+        $("insideList").innerHTML = inside
+          .slice(0, 5)
+          .map(
+            (v) =>
+              `<div class="presence-row"><strong>${esc(v.name)}</strong><span>${esc(v.host)}${v.floor ? " · " + esc(displayFloor(v.floor)) : ""}</span><time>${fmtT(v.inAt)}</time></div>`,
+          )
+          .join("");
+        $("insideEmpty").hidden = inside.length > 0;
+        $("insideMore").hidden = inside.length <= 5;
+        $("insideMore").textContent =
+          inside.length > 5
+            ? `Showing the 5 most recent of ${inside.length} visitors.`
+            : "";
+        $("selLabel").textContent = fmt(sel);
+        $("showing").textContent = allDates ? "All dates" : fmt(sel);
+        $("fSel").classList.toggle("on", !allDates);
+        $("fAll").classList.toggle("on", allDates);
+
+        let list = allDates ? visitors.slice() : day;
+        if (q)
+          list = list.filter((v) =>
+            [v.name, v.qid, v.host, v.floor, v.dept, v.mob]
+              .join(" ")
+              .toLowerCase()
+              .includes(q),
+          );
+        if (statusFilter === "inside")
+          list = list.filter((v) => !v.outAt);
+        else if (statusFilter === "checked-out")
+          list = list.filter((v) => Boolean(v.outAt));
+        list.sort((a, b) =>
+          sortOrder === "oldest" ? a.inAt - b.inAt : b.inAt - a.inAt,
+        );
+        const pageCount = Math.max(1, Math.ceil(list.length / LOG_PAGE_SIZE));
+        logPage = Math.min(logPage, pageCount - 1);
+        $("logPagination").hidden = list.length <= LOG_PAGE_SIZE;
+        $("logPageStatus").textContent = `Page ${logPage + 1} of ${pageCount}`;
+        $("logPrev").disabled = logPage === 0;
+        $("logNext").disabled = logPage >= pageCount - 1;
+        $("rows").innerHTML = list
+          .slice(logPage * LOG_PAGE_SIZE, (logPage + 1) * LOG_PAGE_SIZE)
+          .map((v) => {
+            return `<tr><td class="nm" data-l="Name">${esc(v.name)}</td><td data-l="QID">${esc(v.qid)}</td><td data-l="Mobile">${esc(v.mob) || "—"}</td><td data-l="Company">${esc(v.host)}</td><td data-l="Floor">${esc(displayFloor(v.floor))}</td><td data-l="Department / Person">${esc(v.dept) || "—"}</td><td data-l="ID submitted">${v.idc}</td>
+  <td data-l="Check-in"><span class="tag in">${fmtT(v.inAt)}</span></td><td data-l="Check-out">${v.outAt ? `<span class="tag out">${fmtT(v.outAt)}</span>` : '<span class="tag" style="color:var(--mute)">Inside</span>'}</td>
+  <td data-l="Action">${actCell(v)}</td></tr>`;
+          })
+          .join("");
+        $("empty").style.display = list.length ? "none" : "block";
+        $("empty").textContent = q
+          ? "No visitors match this search."
+          : allDates
+            ? "No visitors registered yet — entries appear here the moment a registration is confirmed."
+            : "No visitors registered for the selected date yet — entries appear here the moment a registration is confirmed.";
+        drawCal();
+      }
+      function drawCal() {
+        $("mlabel").textContent = view.toLocaleDateString("en-US", {
+          month: "long",
+          year: "numeric",
+        });
+        const first = new Date(view.getFullYear(), view.getMonth(), 1).getDay();
+        const n = new Date(
+          view.getFullYear(),
+          view.getMonth() + 1,
+          0,
+        ).getDate();
+        let h = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"]
+          .map((d) => `<div class="dow">${d}</div>`)
+          .join("");
+        for (let i = 0; i < first; i++) h += '<div class="day blank"></div>';
+        for (let d = 1; d <= n; d++) {
+          const dt = new Date(view.getFullYear(), view.getMonth(), d),
+            k = key(dt),
+            c = visitors.filter((v) => v.day === k).length;
+          h += `<button class="day${k === key(sel) ? " sel" : ""}" data-d="${k}" aria-label="${fmt(dt)}, ${c} visitors">${d}<i>${c || ""}</i></button>`;
+        }
+        $("cal").innerHTML = h;
+      }
+      function applyRole() {
+        const adm = role === "admin";
+        const registerOnly = isRegisterOnly();
+        const hideLog = hideVisitorLog();
+        $("app").classList.toggle("register-only", registerOnly);
+        $("app").classList.toggle("no-history", !can("history"));
+        $("stats").hidden = hideLog;
+        $("visitorLogCard").hidden = hideLog;
+        $("notificationToggle").hidden = !can("notifications");
+        if (!can("notifications")) $("notificationPanel").hidden = true;
+        $("delDay").hidden = !can("delete");
+        $("mgr").hidden = !adm;
+        $("xbtn").hidden = adm || !can("export");
+        $("regCard").hidden = !can("register");
+        $("scan").hidden = !can("upload");
+        $("cameraStart").hidden = !can("scan");
+        $("fAll").hidden = !can("history");
+        $("calCard").hidden = !can("history");
+        $("selCard").hidden = !can("history");
+        $("insideCard").hidden = !can("inside");
+        $("weekStat").hidden = !can("history");
+        if (!can("history")) {
+          allDates = false;
+          sel = new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            today.getDate(),
+          );
+          view = new Date(sel.getFullYear(), sel.getMonth(), 1);
+        }
+        $("delDay").textContent = pendDay
+          ? "Confirm: delete all on this date"
+          : "Delete all on this date";
+      }
+      let loginChallenge = null,
+        passwordResetUsername = "";
+      function resetLoginChallenge() {
+        loginChallenge = null;
+        $("credentials").hidden = false;
+        $("l2fa").hidden = true;
+        $("l2faSetup").hidden = true;
+        $("l2faEmail").hidden = true;
+        $("l2faEmailNote").hidden = true;
+        $("l2faCode").value = "";
+        $("l2faSecret").textContent = "";
+        $("l2faUri").textContent = "";
+        $("l2faQr").removeAttribute("src");
+      }
+      async function finishLogin(d) {
+        resetLoginChallenge();
+        token = d.token;
+        try {
+          sessionStorage.setItem("tk", token);
+        } catch (e) {}
+        await enter(d.username, d.role, d.perms);
+      }
+      async function login() {
+        const button = $("lgo");
+        if (button.disabled) return;
+        button.disabled = true;
+        $("lmsg").textContent = "";
+        try {
+          const d = await api("POST", "/api/login", {
+            username: $("lu").value.trim(),
+            password: $("lp").value,
+          });
+          $("lp").value = "";
+          if (!d.twoFactorRequired) {
+            await finishLogin(d);
+            return;
+          }
+          loginChallenge = d.challenge;
+          $("credentials").hidden = true;
+          $("l2fa").hidden = false;
+          $("l2faCode").value = "";
+          $("l2faSetup").hidden = !d.needsSetup;
+          $("l2faEmail").hidden = !d.emailFallbackAvailable;
+          $("l2faEmailNote").hidden =
+            d.method !== "totp" || d.emailFallbackAvailable;
+          $("l2faEmailNote").textContent =
+            d.method === "totp" && !d.emailFallbackAvailable
+              ? d.emailFallbackConfigured
+                ? "Ask an administrator to enable email fallback for your account."
+                : "Email sign-in is unavailable. Ask an administrator to add your email address and configure SMTP."
+              : "";
+          $("l2faPrompt").textContent =
+            d.method === "email"
+              ? "Enter the code sent to " +
+                d.emailHint +
+                ". If it does not arrive, wait a minute and sign in again."
+              : d.needsSetup
+                ? d.emailFallbackAvailable
+                  ? "Set up your authenticator app, or use the enabled email fallback."
+                  : "Set up your authenticator app to continue."
+                : "Enter the current code from your authenticator app.";
+          if (d.needsSetup) {
+            const setup = await api("POST", "/api/login/2fa/setup", {
+              challenge: loginChallenge,
+            });
+            $("l2faQr").src = setup.qrCode;
+            $("l2faSecret").textContent = setup.secret;
+            $("l2faUri").textContent = setup.uri;
+            $("l2faSetup").hidden = false;
+          }
+          $("l2faCode").focus();
+        } catch (e) {
+          resetLoginChallenge();
+          $("lmsg").textContent = e.message;
+          $("lp").focus();
+        } finally {
+          button.disabled = false;
+        }
+      }
+      function openPasswordReset() {
+        $("lmsg").textContent = "";
+        passwordResetUsername = "";
+        $("prUsername").value = "";
+        $("prCode").value = "";
+        $("prNewPassword").value = "";
+        $("prConfirmPassword").value = "";
+        $("prPrompt").textContent = "";
+        $("credentials").hidden = true;
+        $("passwordResetRequest").hidden = false;
+        $("passwordResetComplete").hidden = true;
+        $("prUsername").focus();
+      }
+      function closePasswordReset() {
+        passwordResetUsername = "";
+        $("passwordResetRequest").hidden = true;
+        $("passwordResetComplete").hidden = true;
+        $("credentials").hidden = false;
+        $("lmsg").textContent = "";
+        $("prUsername").value = "";
+        $("prCode").value = "";
+        $("prNewPassword").value = "";
+        $("prConfirmPassword").value = "";
+        $("prPrompt").textContent = "";
+        $("lu").focus();
+      }
+      async function requestPasswordReset() {
+        const button = $("prSend");
+        if (button.disabled) return;
+        button.disabled = true;
+        $("lmsg").textContent = "";
+        const username = $("prUsername").value.trim();
+        if (!username) {
+          $("lmsg").textContent = "Enter your username.";
+          button.disabled = false;
+          return;
+        }
+        try {
+          const d = await api("POST", "/api/password-reset/request", {
+            username,
+          });
+          if (!d.recoveryAvailable) {
+            closePasswordReset();
+            showPopup(
+              "Email password recovery is not available for this account. Contact an administrator to reset your password.",
+              "error",
+            );
+            return;
+          }
+          passwordResetUsername = username;
+          $("prCode").value = "";
+          $("prNewPassword").value = "";
+          $("prConfirmPassword").value = "";
+          $("passwordResetRequest").hidden = true;
+          $("passwordResetComplete").hidden = false;
+          $("prPrompt").textContent =
+            "Enter the six-digit code sent to your registered email. It expires in 5 minutes. You can request another code after a minute.";
+          $("prCode").focus();
+        } catch (e) {
+          $("lmsg").textContent = e.message;
+        } finally {
+          button.disabled = false;
+        }
+      }
+      async function confirmPasswordReset() {
+        const button = $("prReset");
+        if (button.disabled) return;
+        button.disabled = true;
+        $("lmsg").textContent = "";
+        if ($("prNewPassword").value !== $("prConfirmPassword").value) {
+          $("lmsg").textContent = "The new passwords do not match.";
+          button.disabled = false;
+          return;
+        }
+        try {
+          await api("POST", "/api/password-reset/confirm", {
+            username: passwordResetUsername,
+            code: $("prCode").value.trim(),
+            password: $("prNewPassword").value,
+          });
+          passwordResetUsername = "";
+          $("prUsername").value = "";
+          $("prCode").value = "";
+          $("prNewPassword").value = "";
+          $("prConfirmPassword").value = "";
+          $("prPrompt").textContent = "";
+          $("lu").value = "";
+          $("lp").value = "";
+          $("passwordResetComplete").hidden = true;
+          $("passwordResetRequest").hidden = true;
+          $("credentials").hidden = false;
+          showPopup("Password has been reset successfully.");
+          $("lu").focus();
+        } catch (e) {
+          $("lmsg").textContent = e.message;
+        } finally {
+          button.disabled = false;
+        }
+      }
+      async function verifyLoginTwoFactor() {
+        const button = $("l2faVerify");
+        if (!loginChallenge || button.disabled) return;
+        button.disabled = true;
+        $("lmsg").textContent = "";
+        try {
+          const d = await api("POST", "/api/login/2fa/verify", {
+            challenge: loginChallenge,
+            code: $("l2faCode").value.trim(),
+          });
+          await finishLogin(d);
+        } catch (e) {
+          $("lmsg").textContent = e.message;
+          $("l2faCode").value = "";
+          $("l2faCode").focus();
+        } finally {
+          button.disabled = false;
+        }
+      }
+      async function sendEmailTwoFactorCode() {
+        if (!loginChallenge) return;
+        const button = $("l2faEmail");
+        button.disabled = true;
+        $("lmsg").textContent = "";
+        try {
+          const d = await api("POST", "/api/login/2fa/email", {
+            challenge: loginChallenge,
+          });
+          loginChallenge = d.challenge;
+          $("l2faSetup").hidden = true;
+          $("l2faEmail").hidden = true;
+          $("l2faEmailNote").hidden = true;
+          $("l2faPrompt").textContent =
+            "Enter the code sent to " +
+            d.emailHint +
+            ". If it does not arrive, wait a minute and sign in again.";
+          $("l2faCode").value = "";
+          $("l2faCode").focus();
+        } catch (e) {
+          $("lmsg").textContent = e.message;
+        } finally {
+          button.disabled = false;
+        }
+      }
+      async function enter(u, r, pm) {
+        role = r;
+        perms = pm || [];
+        pend = null;
+        pendDay = false;
+        $("lmsg").textContent = "";
+        $("lp").value = "";
+        $("whoName").textContent = u;
+        $("login").hidden = true;
+        $("app").hidden = false;
+        say("");
+        applyRole();
+        loadRegistrationNotifications();
+        let visitorsLoaded = false;
+        try {
+          visitors = hideVisitorLog() ? [] : await api("GET", "/api/visitors");
+          visitorsLoaded = true;
+          depts = (await api("GET", "/api/departments")).map((d) => d.name);
+          fillDepts();
+          setOpts(await api("GET", "/api/options"));
+          insideVisitors = can("inside")
+            ? await api("GET", "/api/visitors/inside")
+            : [];
+        } catch (e) {
+          say(e.message, true);
+        }
+        if (visitorsLoaded) startRegistrationNotifications();
+        else stopRegistrationNotifications();
+        render();
+        if (can("scan") || can("upload"))
+          getOcrWorker().catch((e) =>
+            console.warn("Could not preload the QID OCR worker:", e.message),
+          );
+      }
+      function logout() {
+        stopRegistrationNotifications();
+        resetLoginChallenge();
+        $("notifications").replaceChildren();
+        registrationNotifications = [];
+        notificationUser = "";
+        $("notificationPanel").hidden = true;
+        $("notificationToggle").hidden = true;
+        $("notificationToggle").setAttribute("aria-expanded", "false");
+        $("modal").hidden = true;
+        $("entryModal").hidden = true;
+        perms = [];
+        editId = null;
+        editTrigger = null;
+        token = null;
+        try {
+          sessionStorage.removeItem("tk");
+        } catch (e) {}
+        role = null;
+        visitors = [];
+        depts = [];
+        pend = null;
+        pendDay = false;
+        $("app").hidden = true;
+        $("login").hidden = false;
+        $("lu").value = "";
+        $("lu").focus();
+        render();
+      }
+      async function delOne(id) {
+        try {
+          await api("DELETE", "/api/visitors/" + id);
+          visitors = visitors.filter((x) => x.id !== id);
+          pend = null;
+          say("Entry deleted.");
+          render();
+        } catch (e) {
+          say(e.message, true);
+        }
+      }
+      async function delDay() {
+        if (!can("delete")) return;
+        if (!pendDay) {
+          pendDay = true;
+          applyRole();
+          return;
+        }
+        const k = key(sel);
+        pendDay = false;
+        try {
+          const d = await api("DELETE", "/api/visitors?day=" + k);
+          visitors = visitors.filter((v) => v.day !== k);
+          say(d.deleted + " entries deleted for " + fmt(sel) + ".");
+        } catch (e) {
+          say(e.message, true);
+        }
+        applyRole();
+        render();
+      }
+      $("lgo").onclick = login;
+      $("forgotPassword").onclick = openPasswordReset;
+      $("prSend").onclick = requestPasswordReset;
+      $("prReset").onclick = confirmPasswordReset;
+      $("prRequestBack").onclick = closePasswordReset;
+      $("prCompleteBack").onclick = closePasswordReset;
+      $("prCode").oninput = (e) => {
+        e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+      };
+      $("prCode").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") confirmPasswordReset();
+      });
+      ["prUsername"].forEach((k) =>
+        $(k).addEventListener("keydown", (e) => {
+          if (e.key === "Enter") requestPasswordReset();
+        }),
+      );
+      ["prNewPassword", "prConfirmPassword"].forEach((k) =>
+        $(k).addEventListener("keydown", (e) => {
+          if (e.key === "Enter") confirmPasswordReset();
+        }),
+      );
+      $("l2faVerify").onclick = verifyLoginTwoFactor;
+      $("l2faEmail").onclick = sendEmailTwoFactorCode;
+      $("l2faBack").onclick = () => {
+        resetLoginChallenge();
+        $("lmsg").textContent = "";
+        $("lp").focus();
+      };
+      $("l2faCode").oninput = (e) => {
+        e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+      };
+      $("l2faCode").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") verifyLoginTwoFactor();
+      });
+      ["lu", "lp"].forEach((k) =>
+        $(k).addEventListener("keydown", (e) => {
+          if (e.key === "Enter") login();
+        }),
+      );
+      $("logout").onclick = logout;
+      $("delDay").onclick = delDay;
+      $("notificationToggle").onclick = () => {
+        const open = $("notificationPanel").hidden;
+        $("notificationPanel").hidden = !open;
+        $("notificationToggle").setAttribute("aria-expanded", String(open));
+      };
+      $("notificationItems").onclick = (e) => {
+        const item = e.target.closest("[data-notification-id]");
+        if (item) markRegistrationRead(item.dataset.notificationId);
+      };
+      $("markAllRead").onclick = markAllRegistrationsRead;
+      document.addEventListener("click", (e) => {
+        if ($("notificationPanel").hidden) return;
+        if (
+          e.target instanceof Element &&
+          e.target.closest("#notificationToggle")
+        )
+          return;
+        $("notificationPanel").hidden = true;
+        $("notificationToggle").setAttribute("aria-expanded", "false");
+      });
+      function saveFile(name, blob) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      }
+      async function downloadBackup() {
+        const stopLoading = beginLoading("Downloading database backup…");
+        try {
+          let r;
+          try {
+            r = await fetch("/api/admin/backup", {
+              headers: token ? { Authorization: "Bearer " + token } : {},
+            });
+          } catch (e) {
+            throw new Error("Cannot reach the server. Check that it is running.");
+          }
+          if (!r.ok) {
+            const d = await r.json().catch(() => ({}));
+            if (r.status === 401 && token) logout();
+            throw new Error(d.error || "Database backup download failed.");
+          }
+          const date = VisitorDateFormat.format(key(new Date())).replaceAll(
+            "/",
+            "-",
+          );
+          saveFile(`visitors_${date}.dump`, await r.blob());
+        } finally {
+          stopLoading();
+        }
+      }
+      const PERMS = [
+        ["register", "Register visitors"],
+        ["upload", "Scan ID"],
+        ["scan", "Scan ID cards with camera"],
+        ["checkout", "Check visitors out"],
+        ["history", "View other dates and the calendar"],
+        ["inside", "View currently inside visitors"],
+        ["export", "Export to Excel / PDF"],
+        ["editEntry", "Edit company and floor on entries"],
+        ["delete", "Delete entries"],
+        ["notifications", "Receive visitor registration notifications"],
+      ];
+      const RECEP = [
+        "register",
+        "upload",
+        "scan",
+        "checkout",
+        "history",
+        "inside",
+      ];
+      const can = (p) => role === "admin" || perms.includes(p);
+      const isRegisterOnly = () =>
+        perms.includes("register") &&
+        perms.every((p) =>
+          ["register", "upload", "scan", "inside"].includes(p),
+        );
+      const hideVisitorLog = () =>
+        isRegisterOnly() ||
+        (can("inside") &&
+          !["history", "checkout", "export", "editEntry", "delete"].some(can));
+      const displayFloor = VisitorFloorFormat.display;
+      function fillSel(id, list, ph) {
+        const cur = $(id).value;
+        $(id).innerHTML =
+          '<option value="">' +
+          ph +
+          "</option>" +
+          list
+            .map(
+              (x) =>
+                `<option value="${esc(x)}">${esc(id === "floor" ? displayFloor(x) : x)}</option>`,
+            )
+            .join("");
+        $(id).value = list.includes(cur) ? cur : "";
+      }
+      const floorsFor = (c) => companyFloors[c] || [],
+        deptsFor = (c) => companyDepts[c] || [];
+      function applyDepartmentFloor() {
+        const c = $("host").value,
+          d = $("dept").value,
+          assigned = companyDeptFloors[c]?.[d] || "",
+          autoAssigned = floorsFor(c).includes(assigned);
+        if (autoAssigned) $("floor").value = assigned;
+        else $("floor").value = "";
+        $("floor").disabled = autoAssigned;
+        $("floor").title = autoAssigned
+          ? "Automatically assigned based on the selected department."
+          : "";
+      }
+      function fillCascade() {
+        const c = $("host").value;
+        fillSel(
+          "floor",
+          floorsFor(c),
+          !c
+            ? "Select company first"
+            : floorsFor(c).length
+              ? "Select floor…"
+              : "No floors set for this company",
+        );
+        fillSel(
+          "dept",
+          deptsFor(c),
+          !c
+            ? "Select company first"
+            : deptsFor(c).length
+              ? "Select…"
+              : "No departments set for this company",
+        );
+        applyDepartmentFloor();
+      }
+      function fillOpts() {
+        fillSel("host", companies, "Select company…");
+        fillCascade();
+      }
+      function setOpts(r) {
+        companies = r.companies;
+        floors = r.floors;
+        companyFloors = r.companyFloors || {};
+        companyDepts = r.companyDepts || {};
+        companyDeptFloors = r.companyDeptFloors || {};
+        if (r.departments) depts = r.departments;
+        fillOpts();
+      }
+      function optSel(id, list, cur) {
+        const L = list.includes(cur) ? list : [cur, ...list];
+        return (
+          `<select id="${id}" aria-label="${{ ec: "Company", ef: "Floor", ed: "Department / Person" }[id]}">` +
+          L.map(
+            (x) =>
+              `<option value="${esc(x)}" ${x === cur ? "selected" : ""}>${esc(id === "ef" ? displayFloor(x) : x)}</option>`,
+          ).join("") +
+          "</select>"
+        );
+      }
+      function actCell(v) {
+        let h = "";
+        if (!v.outAt && can("checkout"))
+          h += `<button data-out="${v.id}">Check out</button>`;
+        if (can("editEntry"))
+          h += `<button class="icon-action" data-edit="${v.id}" aria-label="Edit visitor entry" title="Edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>`;
+        if (can("delete"))
+          h +=
+            pend === v.id
+              ? `<span class="warn">Delete?</span><button class="danger" data-yes="${v.id}">Yes</button><button data-no="1">No</button>`
+              : `<button class="icon-action danger" data-del="${v.id}" aria-label="Delete visitor entry" title="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button>`;
+        return `<div class="act">${h || "—"}</div>`;
+      }
+      function openEntryEditor(id) {
+        const visitor = visitors.find((x) => String(x.id) === String(id));
+        if (!visitor) {
+          showPopup("Visitor entry no longer exists.", "error");
+          return;
+        }
+        editId = id;
+        editTrigger = document.activeElement;
+        $("entryEditBody").innerHTML = `<p class="sub">${esc(visitor.name)} · QID ${esc(visitor.qid)}</p><div class="entry-edit-fields"><div><label for="ec">Company</label>${optSel("ec", companies, visitor.host)}</div><div><label for="ef">Floor</label>${optSel("ef", floorsFor(visitor.host), visitor.floor)}</div><div><label for="ed">Department / Person</label>${optSel("ed", deptsFor(visitor.host), visitor.dept)}</div>${role === "admin" ? `<div><label for="ein">Check-in time</label><input id="ein" type="time" step="60" value="${timeInputValue(visitor.inAt)}"></div><div><label for="eout">Check-out time</label><input id="eout" type="time" step="60" value="${visitor.outAt === null ? "" : timeInputValue(visitor.outAt)}"><small class="entry-time-note">Clear to mark inside</small></div>` : ""}</div><div class="msg" id="entryEditMessage" role="alert"></div><div class="entry-edit-actions"><button data-entry-cancel>Cancel</button><button class="b2" data-entry-save>Save changes</button></div>`;
+        $("entryModal").hidden = false;
+        $("ec").focus();
+      }
+      function closeEntryEditor() {
+        $("entryModal").hidden = true;
+        editId = null;
+        if (editTrigger?.isConnected) editTrigger.focus();
+        editTrigger = null;
+      }
+      async function saveEdit(id) {
+        try {
+          const current = visitors.find((x) => String(x.id) === String(id));
+          if (!current) throw new Error("Visitor entry no longer exists.");
+          const changes = {
+            host: $("ec").value,
+            floor: $("ef").value,
+            dept: $("ed").value,
+          };
+          if (role === "admin") {
+            const inTime = $("ein").value;
+            if (!inTime) throw new Error("Enter a check-in time.");
+            if (inTime !== timeInputValue(current.inAt))
+              changes.inAt = timestampAtTime(current.inAt, inTime);
+            const outTime = $("eout").value;
+            const currentOutTime =
+              current.outAt === null ? "" : timeInputValue(current.outAt);
+            if (outTime !== currentOutTime)
+              changes.outAt = outTime
+                ? timestampAtTime(current.outAt ?? current.inAt, outTime)
+                : null;
+          }
+          const u = await D.editVisitor(id, changes);
+          const i = visitors.findIndex((x) => String(x.id) === String(id));
+          if (i >= 0) visitors[i] = u;
+          $("entryModal").hidden = true;
+          editId = null;
+          editTrigger = null;
+          say("Entry updated.");
+          render();
+        } catch (e) {
+          const message = $("entryEditMessage");
+          if (message) {
+            message.textContent = e.message;
+            message.style.color = "var(--red)";
+          } else showPopup(e.message, "error");
+        }
+      }
+      function permBox(u) {
+        if (ms.pm !== u.username) return "";
+        const have = u.perms || [];
+        return `<div class="perm">${PERMS.map(([k, l]) => `<label class="chk"><input type="checkbox" data-p="${k}" ${have.includes(k) ? "checked" : ""}> ${l}</label>`).join("")}</div><div class="act" style="flex-basis:100%"><button class="b2" data-a="permok" data-v="${esc(u.username)}">Save permissions</button><button data-a="cancel">Close</button></div>`;
+      }
+      function profileBox(u) {
+        if (ms.profile !== u.username) return "";
+        return `<div class="user-profile">
+          <label>Username / display name<input type="text" data-profile-name value="${esc(u.username)}" maxlength="30" autocomplete="username" autocapitalize="none"></label>
+          <label>Contact number<input type="tel" data-profile-phone value="${esc(u.phone || "")}" maxlength="32" autocomplete="tel"></label>
+          <div class="user-profile-field"><label for="userProfilePhoto">Profile photo (PNG, JPEG or WebP)</label><div class="user-profile-photo-control"><input id="userProfilePhoto" type="file" data-profile-photo accept="image/png,image/jpeg,image/webp"><div class="user-profile-current"><span>Current</span><div class="user-profile-preview">${u.profilePhoto ? `<img src="${esc(u.profilePhoto)}" alt="Profile photo">` : '<span aria-hidden="true">None</span>'}</div></div></div></div>
+          <div class="note user-profile-hint">This value is also the login username. Use 3–30 characters: a–z, 0–9, dot, dash or underscore. Changing it requires signing in again.</div>
+          <div class="user-profile-actions"><button class="b2" data-a="profileok" data-v="${esc(u.username)}">Save username &amp; profile</button>${u.profilePhoto ? `<button data-a="profileclear" data-v="${esc(u.username)}">Remove photo</button>` : ""}</div>
+        </div>`;
+      }
+      fillOpts();
+      let lkQ = "";
+      function showRv(t, warn) {
+        const e = $("rv");
+        e.textContent = t;
+        e.style.borderColor = warn ? "var(--red)" : "var(--amber)";
+        e.hidden = false;
+      }
+      function hideRv() {
+        $("rv").hidden = true;
+      }
+      async function lookupQid() {
+        const qid = $("qid").value.trim();
+        if (qid.length !== 11) {
+          hideRv();
+          lkQ = "";
+          return;
+        }
+        if (qid === lkQ || !can("register")) return;
+        lkQ = qid;
+        let r = null;
+        try {
+          r = await D.lookup(qid);
+        } catch (e) {
+          if ($("qid").value.trim() === qid) {
+            lkQ = "";
+            showRv(
+              "Could not check earlier visits (" +
+                e.message +
+                "). Type the details by hand.",
+              true,
+            );
+          }
+          return;
+        }
+        if ($("qid").value.trim() !== qid) return;
+        if (!r) {
+          showRv("First visit: no earlier visits found for this QID.", false);
+          return;
+        }
+        $("name").value = uppercaseFullName(r.name);
+        $("name").classList.remove("invalid");
+        if (r.mob) {
+          $("mob").value = r.mob;
+          $("mob").classList.remove("invalid");
+        }
+        const [y, m, d] = r.day.split("-").map(Number);
+        showRv(
+          "Returning visitor: name and mobile filled from the earlier visit. " +
+            r.count +
+            " total visit" +
+            (r.count > 1 ? "s" : "") +
+            ", most recent on " +
+            fmt(new Date(y, m - 1, d)) +
+            " (" +
+            r.host +
+            ", " +
+            displayFloor(r.floor) +
+            ")." +
+            (r.inside
+              ? " Still checked in: ask a receptionist to check them out before registering again."
+              : ""),
+          r.inside,
+        );
+      }
+      const NAME_RE = /^[\p{L}][\p{L}\p{M} .'’-]{1,79}$/u;
+      const uppercaseFullName = (name) => String(name).toLocaleUpperCase();
+      const strongPw = (p) => /^(?=.*[A-Za-z])(?=.*\d).{8,100}$/.test(p);
+      function lbl(n, max) {
+        n = String(n || "")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (!n) throw new Error("Enter a name.");
+        if (n.length > max)
+          throw new Error("Name is too long (max " + max + ").");
+        if (/[<>\u0000-\u001f]/.test(n))
+          throw new Error("Name contains invalid characters.");
+        return n;
+      }
+      function checkVisitor(v) {
+        v.name = v.name.replace(/\s+/g, " ");
+        v.name = uppercaseFullName(v.name);
+        v.mob = v.mob.replace(/[\s()-]/g, "");
+        if (!NAME_RE.test(v.name))
+          return [
+            "name",
+            "Enter a valid full name (2-80 letters; no digits or symbols).",
+          ];
+        if (!/^\d{11}$/.test(v.qid))
+          return ["qid", "QID must be exactly 11 digits."];
+        if (v.mob && !/^\+?\d{7,15}$/.test(v.mob))
+          return [
+            "mob",
+            "Mobile number must be 7-15 digits (a leading + is allowed).",
+          ];
+        if (!v.host) return ["host", "Choose a company."];
+        if (!v.floor) return ["floor", "Choose a floor."];
+        if (!v.dept) return ["dept", "Choose a department / person."];
+        if (!floorsFor(v.host).includes(v.floor))
+          return [
+            "floor",
+            "This floor is not available for the selected company.",
+          ];
+        if (!deptsFor(v.host).includes(v.dept))
+          return [
+            "dept",
+            "This department / person is not available for the selected company.",
+          ];
+        if (!v.idc) return ["idc", "Select whether the ID was collected."];
+        return null;
+      }
+      ["name", "qid", "mob", "host", "floor", "dept", "idc"].forEach((k) => {
+        const e = $(k);
+        e.addEventListener("input", () => {
+          e.classList.remove("invalid");
+          if (k === "name") {
+            ocrAutoName = "";
+            const start = e.selectionStart;
+            const end = e.selectionEnd;
+            const formatted = uppercaseFullName(e.value);
+            if (e.value !== formatted) {
+              const value = e.value;
+              e.value = formatted;
+              e.setSelectionRange(
+                uppercaseFullName(value.slice(0, start)).length,
+                uppercaseFullName(value.slice(0, end)).length,
+              );
+            }
+          }
+        });
+        e.addEventListener("change", () => e.classList.remove("invalid"));
+      });
+      $("host").addEventListener("change", fillCascade);
+      $("dept").addEventListener("change", applyDepartmentFloor);
+      $("mob").oninput = (e) => {
+        e.target.value = e.target.value.replace(/[^\d+\s()-]/g, "");
+      };
+      function applyBrand() {
+        document.querySelectorAll(".brand-logo").forEach((i) => {
+          if (brand.logo) {
+            i.src = brand.logo;
+            i.hidden = false;
+          } else {
+            i.removeAttribute("src");
+            i.hidden = true;
+          }
+        });
+        $("spOrg").textContent = brand.org || "Reception Visitor Registration";
+        $("spTitle").textContent = brand.org
+          ? "Reception Visitor Registration"
+          : "Welcome";
+        document.title = brand.org
+          ? brand.org + " - Visitor Registration"
+          : "Reception Visitor Registration";
+      }
+      function hideSplash() {
+        const s = $("splash");
+        if (s.hidden) return;
+        s.classList.add("out");
+        setTimeout(() => {
+          s.hidden = true;
+          if (!$("login").hidden) $("lu").focus();
+        }, 500);
+      }
+      async function initBrand() {
+        try {
+          brand =
+            (await Promise.race([
+              D.loadBrand(),
+              new Promise((_, rej) => setTimeout(() => rej(0), 2500)),
+            ])) || brand;
+        } catch (e) {}
+        applyBrand();
+        $("splash").classList.add("ready");
+        setTimeout(hideSplash, 1700);
+      }
+      $("splash").onclick = hideSplash;
+      function logoFromFile(f) {
+        return new Promise((res, rej) => {
+          if (!f || !/^image\/(png|jpeg|webp)$/.test(f.type))
+            return rej(new Error("Choose a PNG, JPEG or WebP image."));
+          const img = new Image(),
+            u = URL.createObjectURL(f);
+          img.onload = () => {
+            const k = Math.min(1, 600 / img.width, 240 / img.height),
+              c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(img.width * k));
+            c.height = Math.max(1, Math.round(img.height * k));
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(u);
+            const d = c.toDataURL("image/png");
+            d.length > 1200000
+              ? rej(new Error("The logo is too large. Use a smaller image."))
+              : res(d);
+          };
+          img.onerror = () => rej(new Error("Could not open that image."));
+          img.src = u;
+        });
+      }
+      function profilePhotoFromFile(f) {
+        return new Promise((res, rej) => {
+          if (!f || !/^image\/(png|jpeg|webp)$/.test(f.type))
+            return rej(new Error("Choose a PNG, JPEG or WebP profile photo."));
+          if (f.size > 8 * 1024 * 1024)
+            return rej(new Error("Choose a profile photo smaller than 8 MB."));
+          const img = new Image(),
+            u = URL.createObjectURL(f);
+          img.onload = () => {
+            URL.revokeObjectURL(u);
+            try {
+              const k = Math.min(
+                  1,
+                  256 / img.width,
+                  256 / img.height,
+                ),
+                c = document.createElement("canvas");
+              c.width = Math.max(1, Math.round(img.width * k));
+              c.height = Math.max(1, Math.round(img.height * k));
+              const ctx = c.getContext("2d");
+              if (!ctx) throw new Error("Could not process the profile photo.");
+              ctx.drawImage(img, 0, 0, c.width, c.height);
+              const photo = c.toDataURL("image/jpeg", 0.82);
+              if (photo.length > 300000)
+                throw new Error("Profile photo must be under 200 KB.");
+              res(photo);
+            } catch (e) {
+              rej(e);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(u);
+            rej(new Error("Could not open that profile photo."));
+          };
+          img.src = u;
+        });
+      }
+      function imgSize(u) {
+        return new Promise((res) => {
+          const i = new Image(),
+            t = setTimeout(() => res(null), 3000);
+          i.onload = () => {
+            clearTimeout(t);
+            res({
+              w: i.naturalWidth || i.width,
+              h: i.naturalHeight || i.height,
+            });
+          };
+          i.onerror = () => {
+            clearTimeout(t);
+            res(null);
+          };
+          i.src = u;
+        });
+      }
+      function cfBox(c) {
+        if (ms.cf !== c) return "";
+        return `<div class="perm">${floors.map((f) => `<label class="chk"><input type="checkbox" data-f="${esc(f)}" ${floorsFor(c).includes(f) ? "checked" : ""}> ${esc(displayFloor(f))}</label>`).join("") || '<span class="note">Add floors first.</span>'}</div><div class="act" style="flex-basis:100%"><button class="b2" data-a="cfok" data-v="${esc(c)}">Save floors</button><button data-a="cancel">Close</button></div>`;
+      }
+      function deptCompanyRows(mode, department) {
+        return companies
+          .map((c) => {
+            const checked =
+                mode === "nc" ? false : deptsFor(c).includes(department),
+              assigned = companyDeptFloors[c]?.[department] || "";
+            return `<div><label class="chk"><input type="checkbox" data-${mode}="${esc(c)}" ${checked ? "checked" : ""}> ${esc(c)}</label><select data-${mode}f="${esc(c)}" aria-label="Floor for ${esc(c)}" ${checked ? "" : "disabled"}><option value="">Select floor…</option>${floorsFor(
+              c,
+            )
+              .map(
+                (f) =>
+                  `<option value="${esc(f)}" ${assigned === f ? "selected" : ""}>${esc(displayFloor(f))}</option>`,
+              )
+              .join("")}</select></div>`;
+          })
+          .join("");
+      }
+      function dcBox(d) {
+        if (ms.dc !== d) return "";
+        return `<div class="perm">${deptCompanyRows("c", d)}</div><div class="act" style="flex-basis:100%"><button class="b2" data-a="dcok" data-v="${esc(d)}">Save companies and floors</button><button data-a="cancel">Close</button></div>`;
+      }
+      function fillDepts() {
+        fillCascade();
+      }
+      function deptAdded(nm) {
+        depts.push(nm);
+        depts.sort((a, b) => a.localeCompare(b));
+        fillDepts();
+      }
+      async function addDept(n, cs) {
+        n = lbl(n, 60);
+        if (!cs || !cs.length)
+          throw new Error(
+            "Tick at least one company for this department / person.",
+          );
+        const duplicateCompany = cs.find((c) =>
+          deptsFor(c).some((d) => d.toLowerCase() === n.toLowerCase()),
+        );
+        if (duplicateCompany)
+          throw new Error("That already exists for " + duplicateCompany + ".");
+        const floorsByCompany = Object.fromEntries(
+          cs.map((c) => [
+            c,
+            [...document.querySelectorAll("#mbody [data-ncf]")].find(
+              (s) => s.dataset.ncf === c,
+            )?.value || "",
+          ]),
+        );
+        if (cs.some((c) => !floorsByCompany[c]))
+          throw new Error("Choose a floor for each selected company.");
+        const r = await api("POST", "/api/departments", {
+          name: n,
+          companies: cs,
+          floors: floorsByCompany,
+        });
+        const savedName = r.departments.find(
+          (d) => d.toLowerCase() === n.toLowerCase(),
+        );
+        if (
+          !savedName ||
+          cs.some(
+            (c) => r.companyDeptFloors?.[c]?.[savedName] !== floorsByCompany[c],
+          )
+        )
+          throw new Error(
+            "The floor was not saved. Restart the server and try again.",
+          );
+        setOpts(r);
+      }
+      const D = {
+        lookup: async (qid) => {
+          const r = await api(
+            "GET",
+            "/api/visitors/lookup?qid=" + encodeURIComponent(qid),
+          );
+          return r.found ? r : null;
+        },
+        addOpt: async (k, n) => {
+          setOpts(await api("POST", "/api/options", { kind: k, name: n }));
+        },
+        renOpt: async (k, o, n) => {
+          setOpts(
+            await api(
+              "PATCH",
+              "/api/options/" + k + "/" + encodeURIComponent(o),
+              { name: n },
+            ),
+          );
+          visitors.forEach((v) => {
+            if (k === "company" && v.host === o) v.host = n;
+            if (k === "floor" && v.floor === o) v.floor = n;
+          });
+          render();
+        },
+        delOpt: async (k, n) => {
+          setOpts(
+            await api(
+              "DELETE",
+              "/api/options/" + k + "/" + encodeURIComponent(n),
+            ),
+          );
+        },
+        editVisitor: (id, b) => api("PATCH", "/api/visitors/" + id, b),
+        emailSummary: (day) => api("POST", "/api/summary/send", { day }),
+        summarySchedule: () => api("GET", "/api/admin/summary/schedule"),
+        saveSummarySchedule: (schedule) =>
+          api("PUT", "/api/admin/summary/schedule", schedule),
+        backupSchedule: () => api("GET", "/api/admin/backup/schedule"),
+        saveBackupSchedule: (schedule) =>
+          api("PUT", "/api/admin/backup/schedule", schedule),
+        users: () => api("GET", "/api/users"),
+        addUser: (u, p, r, email) =>
+          api("POST", "/api/users", {
+            username: u,
+            password: p,
+            role: r,
+            email,
+          }),
+        setUser: (u, b) =>
+          api("PATCH", "/api/users/" + encodeURIComponent(u), b),
+        delUser: (u) => api("DELETE", "/api/users/" + encodeURIComponent(u)),
+        renDept: async (o, n) => {
+          n = lbl(n, 60);
+          setOpts(
+            await api("PATCH", "/api/departments/" + encodeURIComponent(o), {
+              name: n,
+            }),
+          );
+          visitors.forEach((v) => {
+            if (v.dept === o) v.dept = n;
+          });
+          render();
+        },
+        delDept: async (o) => {
+          setOpts(
+            await api("DELETE", "/api/departments/" + encodeURIComponent(o)),
+          );
+        },
+        setCompanyFloors: async (c, fl) => {
+          setOpts(
+            await api(
+              "PUT",
+              "/api/companies/" + encodeURIComponent(c) + "/floors",
+              { floors: fl },
+            ),
+          );
+        },
+        setDeptCompanies: async (d, cs, floorsByCompany) => {
+          if (cs.some((c) => !floorsByCompany[c]))
+            throw new Error("Choose a floor for each selected company.");
+          const r = await api(
+            "PUT",
+            "/api/departments/" + encodeURIComponent(d) + "/companies",
+            { companies: cs, floors: floorsByCompany },
+          );
+          if (
+            cs.some((c) => r.companyDeptFloors?.[c]?.[d] !== floorsByCompany[c])
+          )
+            throw new Error(
+              "The floor was not saved. Restart the server and try again.",
+            );
+          setOpts(r);
+        },
+        loadBrand: () => api("GET", "/api/branding"),
+        saveBrand: (b) => api("PUT", "/api/branding", b),
+      };
+      const ms = {
+        tab: "users",
+        users: [],
+        userRoleFilter: "admin",
+        profile: null,
+        pend: null,
+        pw: null,
+        ren: null,
+        err: "",
+        ok: "",
+        summarySchedule: {
+          enabled: false,
+          time: "18:00",
+          timezone: "",
+          smtpConfigured: false,
+          configured: false,
+          recipient: "",
+        },
+        backupSchedule: { enabled: false, time: "02:00", timezone: "" },
+      };
+      async function openM() {
+        ms.tab = role === "admin" ? "users" : "export";
+        $("mtitle").textContent =
+          role === "admin" ? "Administration" : "Export";
+        ms.profile = ms.pend = ms.pw = ms.ren = ms.pm = ms.cf = ms.dc = null;
+        ms.err = ms.ok = "";
+        ms.xf = ms.xt = key(sel);
+        ms.xk = "xlsx";
+        $("modal").hidden = false;
+        try {
+          if (role === "admin") {
+            ms.users = await D.users();
+            ms.summarySchedule = await D.summarySchedule();
+            ms.backupSchedule = await D.backupSchedule();
+          }
+        } catch (e) {
+          ms.err = e.message;
+        }
+        drawM();
+        if (ms.err) {
+          showPopup(ms.err, "error");
+          ms.err = "";
+        }
+      }
+      function drawM() {
+        const t = ms.tab,
+          me = $("whoName").textContent;
+        const TABS =
+          role === "admin"
+            ? [
+                ["users", "Users"],
+                ["depts", "Departments / People"],
+                ["opts", "Companies & Floors"],
+                ["brand", "Branding"],
+                ["export", "Export"],
+                ["reports", "Daily Reports"],
+                ["backup", "Backup"],
+              ]
+            : [["export", "Export"]];
+        let h =
+          '<div class="tabs">' +
+          TABS.map(
+            ([k, l]) =>
+              `<button class="chip ${t === k ? "on" : ""}" data-a="tab" data-v="${k}">${l}</button>`,
+          ).join("") +
+          "</div>";
+        if (t === "users") {
+          h += '<div class="note">Two-factor authentication and email password recovery are managed per account. They require SMTP settings and an email address. Authenticator users enroll when they next sign in.</div>';
+          h += `<div class="ur add"><input id="nu" placeholder="Username" autocapitalize="none" autocomplete="off"><input id="np" type="password" placeholder="Password (8+, letters and numbers)" autocomplete="new-password"><input id="nem" type="email" placeholder="User email (optional)" autocomplete="email"><select id="nr" aria-label="New account role"><option>user</option><option selected>admin</option></select><button class="b2" data-a="add">Add user</button></div>`;
+          h += `<div class="ur add"><label for="userRoleFilter">Filter accounts</label><select id="userRoleFilter" aria-label="Filter accounts by role"><option value="admin" ${ms.userRoleFilter === "admin" ? "selected" : ""}>Admins</option><option value="user" ${ms.userRoleFilter === "user" ? "selected" : ""}>Users</option><option value="all" ${ms.userRoleFilter === "all" ? "selected" : ""}>All roles</option></select></div>`;
+          const filteredUsers = ms.users.filter(
+            (u) => ms.userRoleFilter === "all" || u.role === ms.userRoleFilter,
+          );
+          h += filteredUsers
+            .map((u) => {
+              const self = u.username === me,
+                k = esc(u.username),
+                name = esc(u.displayName || ""),
+                initial = esc(
+                  (u.displayName || u.username).slice(0, 1).toUpperCase(),
+                ),
+                avatar = u.profilePhoto
+                  ? `<img class="user-avatar" src="${esc(u.profilePhoto)}" alt="">`
+                  : `<span class="user-avatar" aria-hidden="true">${initial}</span>`,
+                method = u.twoFactorMethod || "none";
+              return (
+                `<div class="ur"><div class="un"><div class="user-summary">${avatar}<div class="user-summary-text"><b>${name || k}</b>${self ? " (you)" : ""}${name && u.displayName !== u.username ? `<small>${k}</small>` : ""}<small><span class="role">${u.role}</span>${u.active ? "" : ' <span class="tag">disabled</span>'}</small>${u.phone ? `<small>${esc(u.phone)}</small>` : ""}</div></div></div>` +
+                (ms.pw === u.username
+                  ? `<input id="rp" type="password" placeholder="New password (8+, letters and numbers)" autocomplete="new-password"><button class="b2" data-a="pwok" data-v="${k}">Save</button><button data-a="cancel">Cancel</button>`
+                  : `<select data-a="role" data-v="${k}" aria-label="Role" ${self ? "disabled" : ""}><option ${u.role === "user" ? "selected" : ""}>user</option><option ${u.role === "admin" ? "selected" : ""}>admin</option></select>` +
+                    `${u.role === "user" ? `<button data-a="perm" data-v="${k}">Permissions</button>` : ""}<button data-a="profile" data-v="${k}">${ms.profile === u.username ? "Close profile" : "Edit profile"}</button><button data-a="pw" data-v="${k}">Reset password</button><button data-a="act" data-v="${k}" ${self ? "disabled" : ""}>${u.active ? "Disable" : "Enable"}</button>` +
+                    (ms.pend === u.username
+                      ? `<span class="warn">Delete?</span><button class="danger" data-a="delyes" data-v="${k}">Yes</button><button data-a="cancel">No</button>`
+                      : `<button class="danger" data-a="del" data-v="${k}" ${self ? "disabled" : ""}>Delete</button>`)) +
+                `<div class="user-security"><label>Email for sign-in codes<input type="email" data-email="${k}" value="${esc(u.email || "")}" autocomplete="email"></label><label>Two-factor method<select data-2fa="${k}"><option value="none" ${method === "none" ? "selected" : ""}>Off</option><option value="email" ${method === "email" ? "selected" : ""}>Email code</option><option value="totp" ${method === "totp" ? "selected" : ""}>Authenticator app</option></select></label><label class="user-security-check"><input type="checkbox" data-fallback="${k}" ${method === "totp" && u.emailFallback ? "checked" : ""} ${method !== "totp" ? "disabled" : ""}> Allow email fallback</label><label class="user-security-check"><input type="checkbox" data-password-reset="${k}" ${u.passwordResetEnabled ? "checked" : ""}> Allow email password reset</label><button class="b2" data-a="security" data-v="${k}">Save security settings</button></div>` +
+                profileBox(u) +
+                permBox(u) +
+                `</div>`
+              );
+            })
+            .join("") ||
+            `<div class="empty">No ${ms.userRoleFilter === "admin" ? "admin" : "user"} accounts found.</div>`;
+        } else if (t === "opts") {
+          for (const [kind, title, list] of [
+            ["company", "Companies", companies],
+            ["floor", "Floors", floors],
+          ]) {
+            h += `<h3 style="margin:14px 0 4px;font-size:14px">${title}</h3><div class="ur add"><input id="o_${kind}" placeholder="New ${kind}" maxlength="40" autocomplete="off"><button class="b2" data-a="oadd" data-v="${kind}">Add</button></div>`;
+            h += list
+              .map((n) => {
+                const k = esc(n),
+                  label = esc(kind === "floor" ? displayFloor(n) : n),
+                  key = "o:" + kind + ":" + n,
+                  isC = kind === "company";
+                const note = isC
+                  ? `<div class="note" style="margin:2px 0 0">Floors: ${esc(floorsFor(n).map(displayFloor).join(", ") || "none")} &middot; Departments / people: ${deptsFor(n).length}</div>`
+                  : "";
+                return (
+                  `<div class="ur"><div class="un"><b>${label}</b>${note}</div>` +
+                  (ms.ren === key
+                    ? `<input id="orn" value="${k}" maxlength="40"><button class="b2" data-a="orok" data-k="${kind}" data-v="${k}">Save</button><button data-a="cancel">Cancel</button>`
+                    : `<button data-a="oren" data-k="${kind}" data-v="${k}">Rename</button>` +
+                      (isC
+                        ? `<button data-a="cfl" data-v="${k}">Floors</button>`
+                        : "") +
+                      (ms.pend === key
+                        ? `<span class="warn">Delete?</span><button class="danger" data-a="oyes" data-k="${kind}" data-v="${k}">Yes</button><button data-a="cancel">No</button>`
+                        : `<button class="danger" data-a="odel" data-k="${kind}" data-v="${k}">Delete</button>`)) +
+                  (isC ? cfBox(n) : "") +
+                  `</div>`
+                );
+              })
+              .join("");
+          }
+          h +=
+            '<div class="note">Each company shows only its own floors and departments / people on the registration form. Link departments / people to companies in the Departments / People tab.</div>';
+        } else if (t === "brand") {
+          h += `<div class="ur add"><div><label for="bo">Organisation name (shown on the splash screen and in reports)</label><input id="bo" value="${esc(brand.org || "")}" maxlength="80" autocomplete="off"></div><button class="b2" data-a="bsave">Save name</button></div>`;
+          h += `<div class="ur"><div class="un"><label>Company logo (PNG, JPEG or WebP): shown on the splash screen, login page, header and reports</label>${brand.logo ? `<img class="brand-prev" src="${esc(brand.logo)}" alt="Logo preview">` : '<span class="note">No logo uploaded yet.</span>'}</div><input type="file" id="bf" accept="image/png,image/jpeg,image/webp" hidden><button data-a="bup">${brand.logo ? "Replace logo" : "Upload logo"}</button>${brand.logo ? '<button class="danger" data-a="brm">Remove logo</button>' : ""}</div>`;
+        } else if (t === "export") {
+          h += `<div class="ur add"><div><label for="xf">From (DD/MM/YYYY)</label><input type="text" id="xf" inputmode="numeric" placeholder="DD/MM/YYYY" value="${esc(VisitorDateFormat.format(ms.xf))}"></div><div><label for="xt">To (DD/MM/YYYY)</label><input type="text" id="xt" inputmode="numeric" placeholder="DD/MM/YYYY" value="${esc(VisitorDateFormat.format(ms.xt))}"></div><div><label for="xk">Format</label><select id="xk"><option value="xlsx" ${ms.xk === "xlsx" ? "selected" : ""}>Excel (.xlsx)</option><option value="pdf" ${ms.xk === "pdf" ? "selected" : ""}>PDF</option></select></div></div>`;
+          h += `<div class="tabs"><button class="chip" data-a="xr" data-v="sel">Selected date</button><button class="chip" data-a="xr" data-v="month">This month</button><button class="chip" data-a="xr" data-v="all">All records</button></div>`;
+          h += `<div class="note" id="xc" style="margin:0 0 10px">${xcText()}</div><div class="btns" style="margin-top:0"><button class="b2" data-a="xgo">Download</button>${D.emailSummary && role === "admin" ? '<button data-a="xmail">Email summary of the From date to admin</button>' : ""}</div>`;
+          if (!D.emailSummary)
+            h +=
+              '<div class="note">The daily summary email is available in the server version.</div>';
+        } else if (t === "reports") {
+          const schedule = ms.summarySchedule;
+          h += `<div class="note" style="margin:0 0 10px">Automatic daily reports are sent at the selected time (${esc(schedule.timezone || "server time")}). Configure one or more recipients below; separate addresses with commas. SMTP delivery is configured on the server.</div>`;
+          h += `<div class="ur add"><label for="summaryRecipient">To Email(s)</label><input type="text" id="summaryRecipient" value="${esc(schedule.recipient)}" placeholder="admin@example.com, manager@example.com" autocomplete="email"><label class="chk"><input type="checkbox" id="summaryEnabled" ${schedule.enabled ? "checked" : ""} ${schedule.configured ? "" : "disabled"}> Enable automatic daily report</label><label for="summaryTime">Report delivery time</label><input id="summaryTime" type="time" value="${esc(schedule.time)}"><button class="b2" data-a="summarySchedule">Save settings</button></div>`;
+          if (!schedule.smtpConfigured)
+            h += '<div class="warn" style="margin:0 0 10px">SMTP is not configured. Set SMTP_HOST in .env before enabling or sending reports.</div>';
+          else if (!schedule.recipient.trim())
+            h += '<div class="warn" style="margin:0 0 10px">Add at least one recipient email address before enabling or sending reports.</div>';
+          h += '<button data-a="xmail-now">Send today\'s report now</button>';
+        } else if (t === "backup") {
+          const schedule = ms.backupSchedule;
+          h += `<div class="note" style="margin:0 0 10px">Automatic backups run daily at the selected time (${esc(schedule.timezone || "server time")}). They are retained for 30 days in the server backup folder. The .dump file can be restored with pg_restore.</div>`;
+          h += `<div class="ur add"><label class="chk"><input type="checkbox" id="backupEnabled" ${schedule.enabled ? "checked" : ""}> Enable automatic daily backup</label><label for="backupTime">Backup time</label><input id="backupTime" type="time" value="${esc(schedule.time)}"><button class="b2" data-a="backupSchedule">Save schedule</button></div>`;
+          h += '<div class="note" style="margin:0 0 10px">You can also create a backup now:</div><button class="b2" data-a="backup">Download database backup</button>';
+        } else {
+          h += `<div class="ur add"><input id="nd" placeholder="New department / person" maxlength="60" autocomplete="off"><button class="b2" data-a="dadd">Add</button></div>`;
+          h += `<div class="note" style="margin:0 0 4px">Choose each company and its floor for this department / person:</div><div class="perm" style="padding:0 0 8px">${deptCompanyRows("nc", "") || '<span class="note">Add a company first (Companies &amp; Floors tab).</span>'}</div>`;
+          h += depts.length
+            ? depts
+                .map((d) => {
+                  const k = esc(d),
+                    cs = companies.filter((c) => deptsFor(c).includes(d)),
+                    assignments = cs.map((c) =>
+                      companyDeptFloors[c]?.[d]
+                        ? c + " (" + displayFloor(companyDeptFloors[c][d]) + ")"
+                        : c + " (No floor assigned)",
+                    );
+                  return (
+                    `<div class="ur"><div class="un"><b>${k}</b><div class="note" style="margin:2px 0 0">${cs.length ? esc(assignments.join(", ")) : "No company yet"}</div></div>` +
+                    (ms.ren === d
+                      ? `<input id="rn" value="${k}" maxlength="60"><button class="b2" data-a="drok" data-v="${k}">Save</button><button data-a="cancel">Cancel</button>`
+                      : `<button data-a="dren" data-v="${k}">Rename</button><button data-a="dco" data-v="${k}">Companies</button>` +
+                        (ms.pend === "d:" + d
+                          ? `<span class="warn">Delete?</span><button class="danger" data-a="ddyes" data-v="${k}">Yes</button><button data-a="cancel">No</button>`
+                          : `<button class="danger" data-a="ddel" data-v="${k}">Delete</button>`)) +
+                    dcBox(d) +
+                    `</div>`
+                  );
+                })
+                .join("")
+            : '<div class="empty">No departments yet. Add the first one above.</div>';
+        }
+        $("mbody").innerHTML = h;
+      }
+      $("mbody").onclick = async (e) => {
+        const b = e.target.closest("button[data-a]");
+        if (!b) return;
+        const a = b.dataset.a,
+          v = b.dataset.v;
+        ms.err = ms.ok = "";
+        try {
+          if (a === "tab") {
+            ms.tab = v;
+            ms.profile = ms.pend = ms.pw = ms.ren = ms.pm = ms.cf = ms.dc = null;
+          } else if (a === "cancel") {
+            ms.profile = ms.pend = ms.pw = ms.ren = ms.pm = ms.cf = ms.dc = null;
+          } else if (a === "add") {
+            await D.addUser(
+              $("nu").value.trim().toLowerCase(),
+              $("np").value,
+              $("nr").value,
+              $("nem").value.trim(),
+            );
+            ms.users = await D.users();
+            ms.ok = "User added.";
+          } else if (a === "pw") {
+            ms.pw = v;
+          } else if (a === "pwok") {
+            await D.setUser(v, { password: $("rp").value });
+            ms.pw = null;
+            ms.ok = "Password updated.";
+          } else if (a === "profile") {
+            ms.profile = ms.profile === v ? null : v;
+          } else if (a === "profileok") {
+            const row = b.closest(".ur"),
+              photo = row.querySelector("[data-profile-photo]").files[0],
+              profile = {
+                displayName: row.querySelector("[data-profile-name]").value,
+                phone: row.querySelector("[data-profile-phone]").value,
+              };
+            if (photo) profile.profilePhoto = await profilePhotoFromFile(photo);
+            const updated = await D.setUser(v, profile);
+            if (v === $("whoName").textContent && updated.username !== v) {
+              showPopup(
+                "Username changed. Sign in again with the new username.",
+              );
+              logout();
+              $("lu").value = updated.username;
+              $("lp").focus();
+              return;
+            }
+            ms.users = await D.users();
+            ms.profile = null;
+            ms.ok =
+              updated.username !== v
+                ? `Username changed to ${updated.username}.`
+                : "Profile updated.";
+          } else if (a === "profileclear") {
+            await D.setUser(v, { profilePhoto: null });
+            ms.users = await D.users();
+            ms.ok = "Profile photo removed.";
+          } else if (a === "act") {
+            const u = ms.users.find((x) => x.username === v);
+            await D.setUser(v, { active: !u.active });
+            ms.users = await D.users();
+            ms.ok = u.active ? "User disabled." : "User enabled.";
+          } else if (a === "security") {
+            const row = b.closest(".ur");
+            await D.setUser(v, {
+              email: row.querySelector("[data-email]").value.trim(),
+              twoFactorMethod: row.querySelector("[data-2fa]").value,
+              emailFallback: row.querySelector("[data-fallback]").checked,
+              passwordResetEnabled: row.querySelector("[data-password-reset]")
+                .checked,
+            });
+            if (v === $("whoName").textContent) {
+              showPopup(
+                "Your security settings changed. Sign in again to continue.",
+              );
+              logout();
+              return;
+            }
+            ms.users = await D.users();
+            ms.ok = "Security settings saved.";
+          } else if (a === "del") {
+            ms.pend = v;
+          } else if (a === "delyes") {
+            await D.delUser(v);
+            ms.pend = null;
+            ms.users = await D.users();
+            ms.ok = "User deleted.";
+          } else if (a === "dren") {
+            ms.ren = v;
+          } else if (a === "drok") {
+            await D.renDept(v, $("rn").value.trim());
+            ms.ren = null;
+            ms.ok = "Renamed.";
+          } else if (a === "ddel") {
+            ms.pend = "d:" + v;
+          } else if (a === "ddyes") {
+            await D.delDept(v);
+            ms.pend = null;
+            ms.ok = "Deleted.";
+          } else if (a === "dadd") {
+            const cs = [
+              ...document.querySelectorAll("#mbody [data-nc]:checked"),
+            ].map((x) => x.dataset.nc);
+            await addDept($("nd").value.trim(), cs);
+            ms.ok = "Department added.";
+          } else if (a === "dco") {
+            ms.dc = ms.dc === v ? null : v;
+          } else if (a === "dcok") {
+            const cs = [
+              ...document.querySelectorAll("#mbody [data-c]:checked"),
+            ].map((x) => x.dataset.c);
+            if (!cs.length) throw new Error("Tick at least one company.");
+            const floorsByCompany = Object.fromEntries(
+              cs.map((c) => [
+                c,
+                [...document.querySelectorAll("#mbody [data-cf]")].find(
+                  (s) => s.dataset.cf === c,
+                )?.value || "",
+              ]),
+            );
+            await D.setDeptCompanies(v, cs, floorsByCompany);
+            ms.ok = "Companies and floors saved.";
+          } else if (a === "cfl") {
+            ms.cf = ms.cf === v ? null : v;
+          } else if (a === "cfok") {
+            const fl = [
+              ...document.querySelectorAll("#mbody [data-f]:checked"),
+            ].map((x) => x.dataset.f);
+            await D.setCompanyFloors(v, fl);
+            ms.ok = "Floors saved.";
+          } else if (a === "bsave") {
+            const o = $("bo").value.trim().replace(/\s+/g, " ");
+            if (o.length > 80) throw new Error("Name is too long (max 80).");
+            if (/[<>\u0000-\u001f]/.test(o))
+              throw new Error("Name contains invalid characters.");
+            brand = await D.saveBrand({ org: o });
+            applyBrand();
+            ms.ok = "Organisation name saved.";
+          } else if (a === "bup") {
+            $("bf").click();
+            return;
+          } else if (a === "brm") {
+            brand = await D.saveBrand({ logo: null });
+            applyBrand();
+            ms.ok = "Logo removed.";
+          } else if (a === "oadd") {
+            await D.addOpt(v, $("o_" + v).value.trim());
+            ms.ok = "Added.";
+          } else if (a === "oren") {
+            ms.ren = "o:" + b.dataset.k + ":" + v;
+          } else if (a === "orok") {
+            await D.renOpt(b.dataset.k, v, $("orn").value.trim());
+            ms.ren = null;
+            ms.ok = "Renamed.";
+          } else if (a === "odel") {
+            ms.pend = "o:" + b.dataset.k + ":" + v;
+          } else if (a === "oyes") {
+            await D.delOpt(b.dataset.k, v);
+            ms.pend = null;
+            ms.ok = "Deleted.";
+          } else if (a === "perm") {
+            ms.pm = ms.pm === v ? null : v;
+          } else if (a === "permok") {
+            const p = [
+              ...document.querySelectorAll("#mbody [data-p]:checked"),
+            ].map((x) => x.dataset.p);
+            await D.setUser(v, { perms: p });
+            ms.users = await D.users();
+            ms.ok = "Permissions saved.";
+          } else if (a === "xr") {
+            const k = key(sel);
+            if (v === "sel") ms.xf = ms.xt = k;
+            else if (v === "month") {
+              ms.xf = key(new Date(sel.getFullYear(), sel.getMonth(), 1));
+              ms.xt = key(new Date(sel.getFullYear(), sel.getMonth() + 1, 0));
+            } else {
+              const d = visitors.map((x) => x.day).sort();
+              ms.xf = d[0] || k;
+              ms.xt = d[d.length - 1] || k;
+            }
+          } else if (a === "xgo") {
+            const stopLoading = beginLoading("Preparing export…");
+            try {
+              await new Promise((resolve) => setTimeout(resolve, 125));
+              await doExport();
+            } finally {
+              stopLoading();
+            }
+          } else if (a === "xmail") {
+            const day = VisitorDateFormat.parse($("xf").value);
+            if (!day) throw new Error("Enter the From date as DD/MM/YYYY.");
+            await D.emailSummary(day);
+            ms.ok = "Summary email sent.";
+          } else if (a === "xmail-now") {
+            await D.emailSummary("");
+            ms.ok = "Today's report sent.";
+          } else if (a === "summarySchedule") {
+            ms.summarySchedule = await D.saveSummarySchedule({
+              enabled: $("summaryEnabled").checked,
+              time: $("summaryTime").value,
+              recipient: $("summaryRecipient").value,
+            });
+            ms.ok = ms.summarySchedule.enabled
+              ? "Daily report settings saved."
+              : "Daily report settings saved; automatic reports are disabled.";
+          } else if (a === "backup") {
+            await downloadBackup();
+            ms.ok = "Database backup downloaded.";
+          } else if (a === "backupSchedule") {
+            ms.backupSchedule = await D.saveBackupSchedule({
+              enabled: $("backupEnabled").checked,
+              time: $("backupTime").value,
+            });
+            ms.ok = ms.backupSchedule.enabled
+              ? "Automatic backup schedule saved."
+              : "Automatic backups disabled.";
+          }
+        } catch (er) {
+          ms.err = er.message;
+        }
+        const type = ms.err ? "error" : "success";
+        const message = ms.err || ms.ok;
+        ms.err = ms.ok = "";
+        drawM();
+        if (message) showPopup(message, type);
+      };
+      $("mbody").onchange = async (e) => {
+        const s = e.target;
+        if (s.id === "userRoleFilter") {
+          ms.userRoleFilter = s.value;
+          drawM();
+          return;
+        }
+        if (s.matches("[data-nc], [data-c]")) {
+          const floorSelect =
+            s.parentElement.parentElement.querySelector("select");
+          floorSelect.disabled = !s.checked;
+          if (!s.checked) floorSelect.value = "";
+          return;
+        }
+        if (s.id === "bf") {
+          if (!s.files[0]) return;
+          ms.err = ms.ok = "";
+          try {
+            const d = await logoFromFile(s.files[0]);
+            brand = await D.saveBrand({ logo: d });
+            applyBrand();
+            ms.ok = "Logo saved.";
+          } catch (er) {
+            ms.err = er.message;
+          }
+          const type = ms.err ? "error" : "success";
+          const message = ms.err || ms.ok;
+          ms.err = ms.ok = "";
+          drawM();
+          if (message) showPopup(message, type);
+          return;
+        }
+        if (["xf", "xt"].includes(s.id)) {
+          const date = VisitorDateFormat.parse(s.value);
+          if (!date) {
+            ms.err = "Enter the date as DD/MM/YYYY.";
+            drawM();
+            showPopup(ms.err, "error");
+            ms.err = "";
+            return;
+          }
+          ms[s.id] = date;
+          const c = $("xc");
+          if (c) c.textContent = xcText();
+          return;
+        }
+        if (s.id === "xk") {
+          ms[s.id] = s.value;
+          const c = $("xc");
+          if (c) c.textContent = xcText();
+          return;
+        }
+        if (s.matches("[data-2fa]")) {
+          const fallback = s
+            .closest(".user-security")
+            .querySelector("[data-fallback]");
+          fallback.disabled = s.value !== "totp";
+          if (fallback.disabled) fallback.checked = false;
+          return;
+        }
+        if (s.dataset.a !== "role") return;
+        ms.err = ms.ok = "";
+        try {
+          await D.setUser(s.dataset.v, { role: s.value });
+          ms.ok = "Role updated.";
+        } catch (er) {
+          ms.err = er.message;
+        }
+        try {
+          ms.users = await D.users();
+        } catch (er) {
+          if (!ms.err) ms.err = er.message;
+        }
+        const type = ms.err ? "error" : "success";
+        const message = ms.err || ms.ok;
+        ms.err = ms.ok = "";
+        drawM();
+        if (message) showPopup(message, type);
+      };
+      function xcText() {
+        return ms.xf > ms.xt
+          ? "From must not be after To."
+          : rangeRows().length + " entries in this range.";
+      }
+      function rangeRows() {
+        return visitors
+          .filter((v) => v.day >= ms.xf && v.day <= ms.xt)
+          .sort((a, b) => a.inAt - b.inAt);
+      }
+      async function doExport() {
+        const f = VisitorDateFormat.parse($("xf").value),
+          t = VisitorDateFormat.parse($("xt").value),
+          k = $("xk").value;
+        if (!f || !t || f > t)
+          throw new Error(
+            "Enter a valid date range as DD/MM/YYYY (From must not be after To).",
+          );
+        ms.xf = f;
+        ms.xt = t;
+        ms.xk = k;
+        const rows = rangeRows();
+        if (!rows.length) throw new Error("No entries in this range.");
+        const tm = (x) =>
+          x
+            ? new Date(x).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+            : "";
+        const dur = (v) =>
+          v.outAt ? Math.round((v.outAt - v.inAt) / 60000) + " min" : "";
+        const head = [
+          "Date",
+          "Name",
+          "QID",
+          "Mobile",
+          "Company",
+          "Floor",
+          "Department / Person",
+          "ID submitted",
+          "Check-in",
+          "Check-out",
+          "Duration",
+        ];
+        const body = rows.map((v) => [
+          VisitorDateFormat.format(v.day),
+          v.name,
+          v.qid,
+          v.mob || "",
+          v.host,
+          displayFloor(v.floor),
+          v.dept || "",
+          v.idc,
+          tm(v.inAt),
+          tm(v.outAt),
+          dur(v),
+        ]);
+        const title = (brand.org ? brand.org + " - " : "") + "Visitor log";
+        const displayFrom = VisitorDateFormat.format(f);
+        const displayTo = VisitorDateFormat.format(t);
+        const range =
+          (f === t
+            ? displayFrom
+            : displayFrom + " to " + displayTo) +
+          "   |   " +
+          rows.length +
+          " entries";
+        const fmtL = brand.logo
+          ? brand.logo.slice(11, brand.logo.indexOf(";"))
+          : "";
+        const lsz =
+          brand.logo && (fmtL === "png" || fmtL === "jpeg")
+            ? await imgSize(brand.logo)
+            : null;
+        let blob;
+        if (k === "xlsx") {
+          if (!window.ExcelJS)
+            throw new Error(
+              "The Excel library did not load. Check the connection and reload.",
+            );
+          const wb = new ExcelJS.Workbook(),
+            ws = wb.addWorksheet("Visitors");
+          let r0 = 1;
+          if (lsz) {
+            const h = Math.min(60, lsz.h),
+              w = Math.round((lsz.w * h) / lsz.h);
+            ws.addImage(wb.addImage({ base64: brand.logo, extension: fmtL }), {
+              tl: { col: 0, row: 0 },
+              ext: { width: w, height: h },
+            });
+            for (let i = 1; i <= 3; i++) ws.getRow(i).height = 21;
+            r0 = 4;
+          }
+          ws.getCell("A" + r0).value = title;
+          ws.getCell("A" + r0).font = { bold: true, size: 14 };
+          ws.getCell("A" + (r0 + 1)).value = range;
+          ws.getCell("A" + (r0 + 1)).font = { color: { argb: "FF666666" } };
+          const hr = r0 + 3,
+            fill = (c) => ({
+              type: "pattern",
+              pattern: "solid",
+              fgColor: { argb: c },
+            });
+          const hrow = ws.getRow(hr);
+          hrow.values = head;
+          hrow.eachCell((c) => {
+            c.font = { bold: true, color: { argb: "FFFFFFFF" } };
+            c.fill = fill("FF7A3B14");
+          });
+          body.forEach((r, i) => {
+            const row = ws.getRow(hr + 1 + i);
+            row.values = r;
+            row.getCell(9).fill = fill("FFD4F5DC");
+            if (r[9]) row.getCell(10).fill = fill("FFFFD9D9");
+          });
+          head.forEach((h, i) => {
+            ws.getColumn(i + 1).width =
+              Math.max(h.length, ...body.map((r) => String(r[i]).length)) + 3;
+          });
+          ws.autoFilter = {
+            from: { row: hr, column: 1 },
+            to: { row: hr, column: head.length },
+          };
+          ws.views = [{ state: "frozen", ySplit: hr }];
+          blob = new Blob([await wb.xlsx.writeBuffer()], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          });
+        } else {
+          if (!window.jspdf)
+            throw new Error(
+              "The PDF library did not load. Check the connection and reload.",
+            );
+          const doc = new window.jspdf.jsPDF({
+            orientation: "landscape",
+            unit: "pt",
+            format: "a4",
+          });
+          let x0 = 40;
+          if (lsz) {
+            let w = (lsz.w * 40) / lsz.h,
+              h = 40;
+            if (w > 160) {
+              h = (h * 160) / w;
+              w = 160;
+            }
+            doc.addImage(brand.logo, fmtL.toUpperCase(), 40, 20, w, h);
+            x0 = 40 + w + 14;
+          }
+          doc.setFontSize(14);
+          doc.text(title, x0, 38);
+          doc.setFontSize(9);
+          doc.text(range, x0, 54);
+          doc.autoTable({
+            head: [head],
+            body,
+            startY: 72,
+            styles: { fontSize: 7.5, cellPadding: 3 },
+            headStyles: { fillColor: [122, 59, 20] },
+          });
+          blob = doc.output("blob");
+        }
+        const r = await saveFile(
+          "visitors_" +
+            displayFrom.replaceAll("/", "-") +
+            (f === t
+              ? ""
+              : "_to_" + displayTo.replaceAll("/", "-")) +
+            "." +
+            k,
+          blob,
+        );
+        ms.ok =
+          r === "declined"
+            ? ""
+            : r === "fallback"
+              ? rows.length +
+                " entries prepared. If no file was offered, open this page inside claude.ai and try again."
+              : rows.length + " entries exported.";
+      }
+      $("mbody").addEventListener("keydown", (e) => {
+        if (
+          e.key === "Enter" &&
+          e.target.matches("#nd,#o_company,#o_floor,#orn,#rn,#bo")
+        ) {
+          const b = e.target.closest(".ur").querySelector("button.b2");
+          if (b) b.click();
+        }
+      });
+      $("mgr").onclick = openM;
+      $("xbtn").onclick = openM;
+      $("mclose").onclick = () => {
+        $("modal").hidden = true;
+      };
+      $("entryEditClose").onclick = closeEntryEditor;
+      $("entryModal").onclick = (e) => {
+        if (e.target === $("entryModal")) closeEntryEditor();
+      };
+      $("entryModal").addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeEntryEditor();
+      });
+      $("entryEditBody").onclick = (e) => {
+        if (e.target.closest("[data-entry-cancel]")) {
+          closeEntryEditor();
+          return;
+        }
+        const save = e.target.closest("[data-entry-save]");
+        if (save && editId !== null) saveEdit(editId);
+      };
+      $("reg").onclick = () => {
+        stopCamera();
+        register();
+      };
+      $("clr").onclick = () => {
+        stopCamera();
+        clearForm();
+        say("");
+      };
+      $("scan").onclick = () => {
+        stopCamera();
+        $("file").click();
+      };
+      $("cameraStart").onclick = startCamera;
+      $("cameraCapture").onclick = captureCamera;
+      $("cameraClose").onclick = () => {
+        stopCamera();
+        say("");
+      };
+      window.addEventListener("pagehide", stopCamera);
+      $("file").onchange = (e) => {
+        scanFile(e.target.files[0]);
+        e.target.value = "";
+      };
+      $("qid").oninput = (e) => {
+        e.target.value = e.target.value.replace(/\D/g, "");
+        lookupQid();
+      };
+      $("qid").addEventListener("change", lookupQid);
+      $("qid").addEventListener("blur", lookupQid);
+      $("q").oninput = () => {
+        logPage = 0;
+        render();
+      };
+      ["statusFilter", "logSort"].forEach((id) => {
+        $(id).onchange = () => {
+          logPage = 0;
+          render();
+        };
+      });
+      $("logPrev").onclick = () => {
+        if (logPage > 0) {
+          logPage--;
+          render();
+        }
+      };
+      $("logNext").onclick = () => {
+        logPage++;
+        render();
+      };
+      $("fSel").onclick = () => {
+        logPage = 0;
+        allDates = false;
+        render();
+      };
+      $("fAll").onclick = () => {
+        logPage = 0;
+        allDates = true;
+        render();
+      };
+      $("prev").onclick = () => {
+        view = new Date(view.getFullYear(), view.getMonth() - 1, 1);
+        render();
+      };
+      $("next").onclick = () => {
+        view = new Date(view.getFullYear(), view.getMonth() + 1, 1);
+        render();
+      };
+      $("cal").onclick = (e) => {
+        const b = e.target.closest("[data-d]");
+        if (!b) return;
+        const [y, m, d] = b.dataset.d.split("-").map(Number);
+        sel = new Date(y, m - 1, d);
+        logPage = 0;
+        allDates = false;
+        render();
+      };
+      $("entryEditBody").addEventListener("change", (e) => {
+        if (e.target.id !== "ec") return;
+        const c = e.target.value;
+        for (const [id, L] of [
+          ["ef", floorsFor(c)],
+          ["ed", deptsFor(c)],
+        ])
+          $(id).innerHTML = L.map(
+            (x) =>
+              `<option value="${esc(x)}">${esc(id === "ef" ? displayFloor(x) : x)}</option>`,
+          ).join("");
+      });
+      $("rows").onclick = (e) => {
+        const o = e.target.closest("[data-out]");
+        if (o) {
+          checkout(o.dataset.out);
+          return;
+        }
+        const ed = e.target.closest("[data-edit]");
+        if (ed && can("editEntry")) {
+          openEntryEditor(ed.dataset.edit);
+          return;
+        }
+        if (!can("delete")) return;
+        const d = e.target.closest("[data-del]");
+        if (d) {
+          pend = d.dataset.del;
+          render();
+          return;
+        }
+        const y = e.target.closest("[data-yes]");
+        if (y) {
+          delOne(y.dataset.yes);
+          return;
+        }
+        if (e.target.closest("[data-no]")) {
+          pend = null;
+          render();
+        }
+      };
+      ["name", "qid", "mob", "host", "dept"].forEach((k) =>
+        $(k).addEventListener("keydown", (e) => {
+          if (e.key === "Enter") register();
+        }),
+      );
+      render();
+      initBrand();
+      if (token)
+        api("GET", "/api/me")
+          .then((d) => enter(d.username, d.role, d.perms))
+          .catch(() => {});
+    </script>
+  </body>
+</html>
