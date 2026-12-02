@@ -1,0 +1,162 @@
+Step 1: Fix the server’s address
+
+Staff will type the server’s address into their browsers, so it must never change. Ask your network admin for a fixed IP, or reserve one for the server in your router. Find the current address:
+
+bash
+hostname -I
+
+Use that address wherever the steps below say SERVER_IP, for example 192.168.1.50.
+
+Step 2: Remove old attempts (only if you tried before)
+
+Skip this step if the server is new.
+
+bash
+systemctl stop visitors 2>/dev/null
+rm -rf /opt/visitors
+
+This removes the old copy. It keeps any other files in your home folder.
+
+Step 3: Get the package onto the server
+
+From your PC, in the folder holding the zip:
+
+bash
+scp visitor-app-linux.zip root@SERVER_IP:/root/
+
+On the server:
+
+bash
+cd /root
+dnf install -y unzip
+unzip -o visitor-app-linux.zip
+cd visitor-app-linux
+ls
+
+You should see deploy, public, server.js, package.json, README.md. If you see a folder called visitor-app instead, you have the old MongoDB package, so download the Linux one again.
+
+Step 4: Install Node.js
+bash
+curl -fsSL https://rpm.nodesource.com/setup_lts.x | sudo bash -
+sudo dnf install -y nodejs
+node -v
+
+It must show v18 or higher. The server needs internet for this step and for Step 7.
+
+Step 5: Install PostgreSQL and create the database
+bash
+bash deploy/setup-postgres.sh
+
+It asks for a database password. Use letters and numbers only, at least 8 characters. At the end it prints a line like this, which you need in Step 6:
+
+DATABASE_URL=postgres://visitors:admin123@127.0.0.1:5432/visitors
+
+Copy it somewhere safe.
+
+Step 6: Create the settings file
+bash
+cp .env.example .env
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+nano .env
+
+The second command prints a long random text. Copy it. In nano, set these lines:
+
+DATABASE_URL=postgres://visitors:admin123@127.0.0.1:5432/visitors
+PGSSL=false
+JWT_SECRET=<the long random text>
+ADMIN_PASSWORD=<strong password for the admin login>
+RECEPTION_PASSWORD=<strong password for the receptionist login>
+PORT=3000
+TZ_NAME=Asia/Qatar
+
+Replace the whole DATABASE_URL= line, and leave the email and API key lines empty. Save with Ctrl+O then Enter, and exit with Ctrl+X.
+
+Step 7: Install and start the app
+bash
+bash deploy/install.sh
+
+This copies the app to /opt/visitors, installs its packages, and starts it as a service that restarts after a reboot. The last lines should say:
+
+Created user admin
+Created user receptionist
+Running on http://localhost:3000
+
+Check that the app answers:
+
+bash
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/
+
+It should print 200. If it doesn’t, don’t continue. See the troubleshooting table at the end.
+
+Step 8: Set up nginx
+bash
+bash deploy/nginx.sh
+
+This script does four things:
+
+installs nginx
+adds the app’s nginx settings
+allows nginx to talk to the app (an AlmaLinux security rule blocks this by default)
+opens port 80 in the firewall
+
+It ends with “Done. Open http://SERVER_IP from another PC.”
+
+If you prefer to do it by hand, these are the same steps:
+
+bash
+dnf install -y nginx
+cp deploy/nginx-visitors.conf /etc/nginx/conf.d/visitors.conf
+setsebool -P httpd_can_network_connect 1
+nginx -t
+systemctl enable --now nginx
+systemctl reload nginx
+firewall-cmd --permanent --add-service=http
+firewall-cmd --reload
+
+nginx -t must say “syntax is ok” and “test is successful”.
+
+Step 9: Open it in a browser
+
+On another PC on the same network, go to:
+
+http://SERVER_IP
+
+There is no port number. You should see the login page. Sign in as admin with the ADMIN_PASSWORD from Step 6.
+
+If you still see the “Welcome to nginx” page, open /etc/nginx/nginx.conf, put # in front of every line of its default server { ... } block, then run nginx -t && systemctl reload nginx.
+
+Step 10: First-time setup in the app
+Open Admin panel > Users and create your staff accounts and roles.
+Open Admin panel > Departments / People and add entries. Registration needs at least one.
+Check Admin panel > Companies & Floors and edit the lists.
+Register a test visitor, press Check out, and download an Excel file from Export. Delete the test entry afterwards.
+Step 11: Turn on nightly backups
+bash
+echo '0 2 * * * root /bin/bash /root/visitor-app-linux/deploy/backup.sh' > /etc/cron.d/visitors-backup
+bash /root/visitor-app-linux/deploy/backup.sh
+ls /var/backups/visitors
+
+The test run should leave one .sql.gz file there. Copy that folder to another machine regularly.
+
+Useful commands later
+bash
+systemctl status visitors        # is the app running?
+journalctl -u visitors -f        # live app log (Ctrl+C to leave)
+systemctl restart visitors
+nginx -t && systemctl reload nginx
+
+To update the app later: unzip the new version, go into its folder, and run bash deploy/install.sh. Your .env and your data are kept.
+
+If something goes wrong
+What you see	Cause and fix
+Cannot find module 'dotenv'	The packages weren’t installed. Run cd /opt/visitors && npm install --omit=dev && systemctl restart visitors.
+“Could not start” in the app log	Wrong password in DATABASE_URL, or Step 5 was skipped. Check /opt/visitors/.env, then run systemctl restart visitors.
+502 Bad Gateway in the browser	The app is down or nginx can’t reach it. Run journalctl -u visitors -n 50. If the app is running, run setsebool -P httpd_can_network_connect 1.
+Login page says “Failed to fetch”	The app isn’t running, or you used the wrong address. Open http://SERVER_IP with no port or folder name.
+Works on the server but not from other PCs	Run firewall-cmd --list-services. It should include http. Also check there is no router or office firewall blocking the server.
+“Welcome to nginx” page appears	See the note at the end of Step 9.
+setup-postgres.sh fails	Read its last message. The server needs internet. The database password must be letters and numbers only.
+
+Passwords on the network: the address starts with http://, not https://, so passwords travel unencrypted inside your office network. That is common for a trusted internal network, but don’t make this server reachable from the internet. If you want an encrypted internal address, tell me and I’ll give you steps for a certificate that works inside the office.
+
+If a step fails, tell me the step number and paste the last 10 lines it printed, and I’ll tell you what to fix.
